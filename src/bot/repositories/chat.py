@@ -1,7 +1,8 @@
 import logging
+from datetime import timedelta
 from typing import Optional
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,24 +21,20 @@ class ChatRepository(Base):
         self.session = session
 
     async def upsert(self, chat_insert_data: ChatInsert) -> Chat:
-        stmt = (
-            insert(Chat)
-            .values(
-                telegram_id=chat_insert_data.telegram_id,
-                title=chat_insert_data.title,
-                username=chat_insert_data.username,
-                creator_id=chat_insert_data.creator_id,
-            )
-            .on_conflict_do_update(
-                index_elements=["telegram_id"],
-                set_={
-                    "title": chat_insert_data.title,
-                    "username": chat_insert_data.username,
-                    "creator_id": chat_insert_data.creator_id,
-                },
-            )
-            .returning(Chat)
+        values = insert(Chat).values(
+            telegram_id=chat_insert_data.telegram_id,
+            title=chat_insert_data.title,
+            username=chat_insert_data.username,
+            creator_id=chat_insert_data.creator_id,
         )
+        stmt = values.on_conflict_do_update(
+            index_elements=["telegram_id"],
+            set_={
+                "title": chat_insert_data.title,
+                "username": chat_insert_data.username,
+                "creator_id": func.coalesce(values.excluded.creator_id, Chat.creator_id),
+            },
+        ).returning(Chat)
 
         chat = await self.session.scalar(stmt)
 
@@ -45,6 +42,27 @@ class ChatRepository(Base):
             raise ChatNotFoundInDatabase()
 
         return chat
+
+    # Одним UPDATE: из пачки одновременных сообщений чата проверку забирает только одно.
+    async def claim_creator_check(self, telegram_id: int, interval: timedelta) -> bool:
+        stmt = (
+            update(Chat)
+            .where(
+                Chat.telegram_id == telegram_id,
+                or_(
+                    Chat.creator_checked_at.is_(None),
+                    Chat.creator_checked_at < func.now() - interval,
+                ),
+            )
+            .values(creator_checked_at=func.now())
+            .returning(Chat.id)
+        )
+        return await self.session.scalar(stmt) is not None
+
+    async def set_creator(self, telegram_id: int, creator_id: int) -> None:
+        await self.session.execute(
+            update(Chat).where(Chat.telegram_id == telegram_id).values(creator_id=creator_id)
+        )
 
     async def get_chat_by_telegram_id(self, telegram_id: int) -> Optional[Chat]:
         stmt = select(Chat).where(Chat.telegram_id == telegram_id)

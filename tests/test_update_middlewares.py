@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from selfrot import MessageHandler
 from selfrot.filter import Text
 from selfrot.types import TextMessage
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 
 from src.bot.repositories import UserRepository
 from src.database.models import Chat, User
@@ -71,6 +71,39 @@ class TestSyncEntities:
         # в группе пользователь появляется, но личка с ботом не подтверждена
         user = await get_user(session_factory, 42)
         assert user is not None and user.has_private_chat is False
+
+    async def test_owner_is_rechecked_once_a_day(self, send, telegram, session_factory):
+        telegram.results["getChatAdministrators"] = [owner_dict(99)]
+        await send("привет", uid=42, chat=-100123)
+        await send("привет", uid=43, chat=-100123)
+        assert telegram.methods_called("getChatAdministrators") == 0
+
+        async with session_factory() as session:
+            await session.execute(
+                update(Chat)
+                .where(Chat.telegram_id == -100123)
+                .values(creator_checked_at=func.now() - timedelta(days=1, minutes=1))
+            )
+            await session.commit()
+        telegram.results["getChatAdministrators"] = [owner_dict(77)]
+        await send("привет", uid=42, chat=-100123)
+
+        assert telegram.methods_called("getChatAdministrators") == 1
+        async with session_factory() as session:
+            chat = await session.scalar(select(Chat).where(Chat.telegram_id == -100123))
+        assert chat is not None and chat.creator_id == 77
+
+    async def test_failed_owner_check_does_not_fail_update(
+        self, send, telegram, session_factory
+    ):
+        telegram.errors["getChatAdministrators"] = (400, "Bad Request: chat not found")
+
+        await send("привет", uid=42, chat=-100123)
+
+        async with session_factory() as session:
+            chat = await session.scalar(select(Chat).where(Chat.telegram_id == -100123))
+        assert chat is not None and chat.creator_id is None
+        assert telegram.bodies("sendMessage") == []
 
     async def test_callback_creates_user_without_asking_administrators(
         self, feed, telegram, session_factory

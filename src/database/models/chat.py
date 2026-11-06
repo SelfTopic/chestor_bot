@@ -48,6 +48,10 @@ class Chat(Base):
         nullable=True
     )
 
+    creator_checked_at: Mapped[Optional[datetime]] = mapped_column(
+        nullable=True
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         nullable=False,
         server_default=func.now()
