@@ -11,6 +11,7 @@ import pytest
 from selfrot import MessageHandler
 from selfrot.filter import HasText, Text
 from selfrot.types import TextMessage
+from sqlalchemy import delete
 
 from src.bot.dialogs import Line
 from src.bot.repositories import MediaRepository
@@ -219,6 +220,36 @@ class TestSay:
         assert first["animation"] == "<file:hello.mp4>"
         assert second["animation"] == "NEW_ID"
         assert telegram.sent == []
+
+    async def test_known_gif_is_sent_without_database(
+        self, feed, telegram, dispatcher_with_gifs, session_factory, tmp_path
+    ):
+        path = tmp_path / "animation" / "shared" / "hello.mp4"
+        async with session_factory() as session:
+            session.add(
+                Media(
+                    media_type="animation",
+                    telegram_file_id="CACHED_ID",
+                    file_unique_id="u",
+                    collection="hello",
+                    path=str(path),
+                    uploaded_by=1,
+                )
+            )
+            await session.commit()
+        telegram.results["sendAnimation"] = animation_result(42, "CACHED_ID")
+        await feed(message_update("hello", uid=42), dispatcher_with_gifs)
+
+        async with session_factory() as session:
+            await session.execute(delete(Media))
+            await session.commit()
+        await feed(message_update("hello", uid=42), dispatcher_with_gifs)
+        await dispatcher_with_gifs.api.close_session()
+
+        (body,) = telegram.bodies("sendAnimation")
+        assert body["animation"] == "CACHED_ID"
+        async with session_factory() as session:
+            assert await MediaRepository(session).get_by_path(str(path)) is None
 
     @pytest.mark.parametrize("phrase", ["rare", "long"])
     async def test_zero_chance_or_caption_too_long_is_plain_text(

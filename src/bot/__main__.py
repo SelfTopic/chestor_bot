@@ -33,6 +33,7 @@ from src.bot.services import (
     WordleService,
 )
 from src.bot.services.dialog import DialogService
+from src.bot.services.phrase_gifs import PhraseGifCache
 from src.bot.services.subscribers import SubscriberCache
 from src.config import settings
 from src.database import session_factory as default_session_factory
@@ -136,6 +137,7 @@ class Dispatcher(BaseDispatcher[AppContext]):
         self.wordle_service = WordleService()
         self.quote_service = QuoteService()
         self.subscriber_cache = SubscriberCache()
+        self.phrase_gifs = PhraseGifCache(session_factory)
         self.wikipedia_service = WikipediaService()
         self.mob_service = MobService()
         self.video_cutter_service = VideoCutterService()
@@ -248,6 +250,7 @@ class Dispatcher(BaseDispatcher[AppContext]):
             rp_commands_service=self.rp_commands_service,
             wordle_service=self.wordle_service,
             subscriber_cache=self.subscriber_cache,
+            phrase_gifs=self.phrase_gifs,
             wikipedia_service=self.wikipedia_service,
             mob_service=self.mob_service,
             video_cutter_service=self.video_cutter_service,

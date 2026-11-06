@@ -21,15 +21,15 @@ from src.bot.services import (
     WikipediaService,
     WordleService,
 )
-from src.bot.repositories import MediaRepository
 from src.bot.services.dialog import DialogService
-from src.bot.types import MediaDownloadType, TimeComponents
+from src.bot.types import TimeComponents
 from src.bot.utils import parse_seconds
 from src.database.models import Ghoul, Media, User
 
 from .services.lookup import find_user
-from .services.media_paths import media_for, random_file
+from .services.media_paths import random_file
 from .services.notify import Notifier, SelfrotBotNotifier
+from .services.phrase_gifs import PhraseGifCache
 from .session_services import SessionServices
 from .services.analytics import AnalyticsRecorder
 from .services.chart_game import ChartGameService
@@ -74,6 +74,7 @@ class AppContext(BaseContext[TEvent], SessionServices):
     rp_commands_service: RpCommandsService
     wordle_service: WordleService
     subscriber_cache: SubscriberCache
+    phrase_gifs: PhraseGifCache
     wikipedia_service: WikipediaService
     mob_service: MobService
     video_cutter_service: VideoCutterService
@@ -207,7 +208,6 @@ class AppContext(BaseContext[TEvent], SessionServices):
             )
         return sent
 
-    # Своя сессия: say() зовут и из on_error / defer, где сессии апдейта уже нет.
     async def _phrase_gif(self, line: Line) -> Media | None:
         gifs = self.dialog_service.gifs(line)
         if gifs.chance < 1 and _GIF_RANDOM.random() >= gifs.chance:
@@ -218,16 +218,7 @@ class AppContext(BaseContext[TEvent], SessionServices):
             return None
 
         registered_by = self.user.id if self.user is not None else 0
-        async with self.session_factory() as session:
-            media = await media_for(
-                MediaRepository(session),
-                path,
-                MediaDownloadType.ANIMATION,
-                line.key,
-                registered_by,
-            )
-            await session.commit()
-        return media
+        return await self.phrase_gifs.media(path, line.key, registered_by)
 
     async def _send_gif(
         self,
@@ -250,13 +241,9 @@ class AppContext(BaseContext[TEvent], SessionServices):
                 return sent
 
         if sent.animation is not None:
-            async with self.session_factory() as session:
-                await MediaRepository(session).update_file_id(
-                    path=media.path,
-                    new_file_id=sent.animation.file_id,
-                    file_unique_id=sent.animation.file_unique_id,
-                )
-                await session.commit()
+            await self.phrase_gifs.remember_file_id(
+                media.path, sent.animation.file_id, sent.animation.file_unique_id
+            )
         return sent
 
     async def answer_gif(self, media: Media, caption: str = "") -> Message:
