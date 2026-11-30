@@ -1,7 +1,7 @@
 """chats.creator_checked_at — the chat owner is re-checked once a day, not on every message
 
 Revision ID: f2b4d6e8a017
-Revises: c7e9a1b3d505
+Revises: 4b7d2a9c1e63
 Create Date: 2026-11-06 00:00:00.000000
 
 """
@@ -12,7 +12,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "f2b4d6e8a017"
-down_revision: Union[str, Sequence[str], None] = "c7e9a1b3d505"
+down_revision: Union[str, Sequence[str], None] = "4b7d2a9c1e63"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
