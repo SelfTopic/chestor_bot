@@ -12,7 +12,7 @@ from src.bot.repositories.user_coldown import UserCooldownRepository
 from src.bot.services.ghoul import GhoulService
 from src.bot.types import KaguneType, NotificationType
 from src.bot.utils import utcnow_naive
-from src.database.models import DeathLog, ScheduledNotification
+from src.database.models import Cooldown, DeathLog, ScheduledNotification
 
 
 @pytest.fixture
@@ -47,6 +47,33 @@ async def test_apply_death_sets_is_dead_and_increments_deaths(
 
     assert updated.is_dead is True
     assert updated.deaths == 3
+
+
+async def test_apply_death_clears_only_ghoul_cooldowns_of_the_dead_player(
+    ghoul_service, make_user, make_ghoul, session
+):
+    dead_id = 800_000_007
+    other_id = 800_000_008
+    await make_user(telegram_id=dead_id)
+    await make_ghoul(telegram_id=dead_id)
+    await make_user(telegram_id=other_id, username="other_player")
+    session.add_all(
+        [
+            Cooldown(name="TEST_GHOUL", duration=600, category="ghoul"),
+            Cooldown(name="TEST_USER", duration=600, category="user"),
+        ]
+    )
+    await session.flush()
+    cooldowns = UserCooldownRepository(session)
+    await cooldowns.set_cooldown(dead_id, "TEST_GHOUL")
+    await cooldowns.set_cooldown(dead_id, "TEST_USER")
+    await cooldowns.set_cooldown(other_id, "TEST_GHOUL")
+
+    await ghoul_service.apply_death(dead_id, cause="starvation")
+
+    assert await cooldowns.get_user_cooldown(dead_id, "TEST_GHOUL") is None
+    assert await cooldowns.get_user_cooldown(dead_id, "TEST_USER") is not None
+    assert await cooldowns.get_user_cooldown(other_id, "TEST_GHOUL") is not None
 
 
 async def test_apply_death_writes_death_log_snapshot(
