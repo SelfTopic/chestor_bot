@@ -84,9 +84,11 @@ class SyncEntitiesMiddleware(BaseMiddleware[AppContext]):
             logger.warning("Владелец чата %s не обновился", chat_id, exc_info=True)
             return
         creator = next(
-            (a for a in administrators if isinstance(a, ChatMemberOwner)),
-            administrators[0],
+            (a for a in administrators if isinstance(a, ChatMemberOwner)), None
         )
+        if creator is None:
+            logger.warning("В списке администраторов чата %s нет владельца", chat_id)
+            return
         async with self.ctx.session_factory() as session:
             await ChatRepository(session).set_creator(chat_id, creator.user.id)
             await session.commit()

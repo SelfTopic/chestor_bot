@@ -105,6 +105,17 @@ class TestSyncEntities:
         assert chat is not None and chat.creator_id is None
         assert telegram.bodies("sendMessage") == []
 
+    async def test_administrator_is_not_recorded_as_owner(
+        self, send, telegram, session_factory
+    ):
+        telegram.results["getChatAdministrators"] = [admin_dict(5)]
+
+        await send("привет", uid=42, chat=-100123)
+
+        async with session_factory() as session:
+            chat = await session.scalar(select(Chat).where(Chat.telegram_id == -100123))
+        assert chat is not None and chat.creator_id is None
+
     async def test_callback_creates_user_without_asking_administrators(
         self, feed, telegram, session_factory
     ):
