@@ -50,6 +50,7 @@ from .services import (
     UserService,
 )
 from .services.battle import BattleService
+from .services.battle_sessions import BattleSessionStore
 from .services.broadcast import BroadcastService
 from .services.dialog import DialogService
 from .services.cult import CultService
@@ -82,6 +83,7 @@ def rp_commands_repository() -> RpCommandsRepository:
 class SessionServices:
     dialog_service: DialogService
     mob_service: MobService
+    battle_sessions: BattleSessionStore
 
     def __init__(
         self, dialog_service: DialogService, notifier: Notifier, mob_service: MobService
@@ -333,6 +335,7 @@ class SessionServices:
     def battle_service(self) -> BattleService:
         return BattleService(
             engine=self.battle_engine,
+            sessions=self.battle_sessions,
             fights=FightRepository(self.session, self.ghoul_repository),
             ghoul_service=self.ghoul_service,
             user_service=self.user_service,

@@ -1,6 +1,7 @@
 from selfrot import BaseRouter
 
 from ....context import AppContext
+from ..duel_callback_data import DuelPress
 from .callbacks import (
     DuelPressHandler,
     NotYourDuelButtonHandler,
@@ -18,4 +19,4 @@ class DuelRouter(BaseRouter[AppContext]):
     )
 
 
-__all__ = ["DuelRouter", "expire_overdue_duels"]
+__all__ = ["DuelPress", "DuelRouter", "expire_overdue_duels"]

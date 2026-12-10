@@ -1,5 +1,5 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Optional
 
 from ..repositories import ActiveBattleRepository, BattleRepository
@@ -54,6 +54,13 @@ class BattleRecordService:
 
     async def release(self, *telegram_ids: int) -> None:
         await self.active_battle_repository.release(list(telegram_ids))
+
+    async def release_orphaned_mob_claims(
+        self, active_telegram_ids: set[int], created_before: datetime
+    ) -> None:
+        await self.active_battle_repository.release_orphaned_mob_claims(
+            active_telegram_ids, created_before
+        )
 
     async def is_busy(self, telegram_id: int) -> bool:
         return await self.active_battle_repository.get(telegram_id) is not None

@@ -1,40 +1,82 @@
 from __future__ import annotations
 
 import random
+from dataclasses import dataclass
+from random import Random
 
 from ...game_configs import MOB_CONFIG
 from .core import FighterSnapshot
+from .core.ai import MobArchetype
 
-_default_rng = random.Random()
 
-# Пол в 1: validate_snapshot требует dexterity и speed больше нуля, а round() при множителе
-# 0.5 может дать 0.
-_MIN_POSITIVE_STAT = 1
+@dataclass(frozen=True)
+class MobProfile:
+    fighter: FighterSnapshot
+    archetype: MobArchetype
+    posture: int
 
 
 class MobService:
     def generate_mob(
-        self, player_snapshot: FighterSnapshot, name: str, rng: random.Random = _default_rng
-    ) -> FighterSnapshot:
-        multiplier = rng.uniform(MOB_CONFIG.stat_multiplier_min, MOB_CONFIG.stat_multiplier_max)
-        vacuum_health = (
-            player_snapshot.max_health
-            if player_snapshot.max_health is not None
-            else player_snapshot.health
+        self,
+        player: FighterSnapshot,
+        name: str,
+        rng: Random | None = None,
+    ) -> MobProfile:
+        rng = rng or random.Random()
+        archetypes = tuple(MobArchetype)
+        archetype = rng.choices(
+            archetypes,
+            weights=[
+                MOB_CONFIG.archetype_weights[archetype.value]
+                for archetype in archetypes
+            ],
+            k=1,
+        )[0]
+        superiority = rng.uniform(
+            MOB_CONFIG.superiority_min, MOB_CONFIG.superiority_max
         )
+        health_factor, strength_factor, dexterity_factor, speed_factor = (
+            MOB_CONFIG.archetype_stat_factors[archetype.value]
+        )
+        max_health = player.max_health or player.health
 
-        return FighterSnapshot(
+        fighter = FighterSnapshot(
             id=-1,
             name=name,
-            strength=max(0, round(player_snapshot.strength * multiplier)),
-            dexterity=max(_MIN_POSITIVE_STAT, round(player_snapshot.dexterity * multiplier)),
-            regeneration=max(0, round(player_snapshot.regeneration * multiplier)),
-            speed=max(_MIN_POSITIVE_STAT, round(player_snapshot.speed * multiplier)),
-            health=max(_MIN_POSITIVE_STAT, round(vacuum_health * multiplier)),
+            strength=max(
+                0,
+                round(
+                    player.strength
+                    * strength_factor
+                    * superiority
+                    * MOB_CONFIG.attack_power_multiplier
+                ),
+            ),
+            dexterity=max(
+                1, round(player.dexterity * dexterity_factor * superiority)
+            ),
+            regeneration=max(0, round(player.regeneration * superiority)),
+            speed=max(1, round(player.speed * speed_factor * superiority)),
+            health=max(1, round(max_health * health_factor * superiority)),
+            max_health=max(1, round(max_health * health_factor * superiority)),
             hunger=100,
             is_kakuja=False,
             kagune_strength={},
         )
+        return MobProfile(
+            fighter=fighter,
+            archetype=archetype,
+            posture=(
+                MOB_CONFIG.ccg_posture
+                if archetype is MobArchetype.CCG_PUNISHER
+                else 100
+            ),
+        )
 
 
-__all__ = ["MobService"]
+__all__ = [
+    "MobService",
+    "MobProfile",
+    "MobArchetype",
+]

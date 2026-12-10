@@ -11,7 +11,7 @@ from typing import Any
 from src.bot.dialogs import Dialogs
 from src.bot.dialogs.vocab import STAT_NAMES
 from src.bot.services import BattleEngine, GhoulService
-from src.bot.services.battle_engine.core import StatBreakdown, compute_stat_breakdown
+from src.bot.services.battle_engine.core import compute_stat_breakdown
 from src.bot.utils import get_hunger_tier
 from src.database.models import Ghoul
 
@@ -33,13 +33,14 @@ def combat_power_rich(
     ghoul_service: GhoulService,
     engine: BattleEngine,
 ) -> InputRichMessage:
-    fighter = engine.ghoul_to_fighter(ghoul, name, ghoul_service)
-    breakdown: dict[str, StatBreakdown] = compute_stat_breakdown(fighter.snapshot)
+    snapshot = engine.snapshot_from_ghoul(ghoul, name, ghoul_service)
+    breakdown = compute_stat_breakdown(snapshot)
+    stats = engine.display_stats(snapshot)
 
     vacuum_kagune = ghoul_service.total_kagune_strength(ghoul)
     vacuum_power = ghoul_service.calculate_power(ghoul)
-    combat_base_power = engine.power_of(fighter.snapshot)
-    effective_power = engine.effective_power_of(fighter.stats)
+    combat_base_power = engine.power_of(snapshot)
+    effective_power = engine.effective_power_of(stats)
 
     phrases = Dialogs.combat_power.rich
     stat_header = ctx.text(phrases.column_stat())
@@ -87,7 +88,7 @@ def combat_power_rich(
             table_cell(kagune_label),
             table_cell(str(vacuum_kagune)),
             table_cell(_fmt(kagune_after_hunger)),
-            table_cell(_fmt(fighter.stats.kagune_strength)),
+            table_cell(_fmt(stats.kagune_strength)),
         ]
     )
 

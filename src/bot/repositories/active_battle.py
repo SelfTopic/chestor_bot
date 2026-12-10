@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy import delete, select
@@ -47,6 +48,19 @@ class ActiveBattleRepository(Base):
         await self.session.execute(
             delete(ActiveBattle).where(ActiveBattle.telegram_id.in_(telegram_ids))
         )
+
+    async def release_orphaned_mob_claims(
+        self, active_telegram_ids: set[int], created_before: datetime
+    ) -> None:
+        statement = delete(ActiveBattle).where(
+            ActiveBattle.battle_type == "mob",
+            ActiveBattle.created_at < created_before,
+        )
+        if active_telegram_ids:
+            statement = statement.where(
+                ActiveBattle.telegram_id.not_in(active_telegram_ids)
+            )
+        await self.session.execute(statement)
 
     async def get(self, telegram_id: int) -> Optional[ActiveBattle]:
         return await self.session.scalar(

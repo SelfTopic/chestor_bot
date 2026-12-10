@@ -7,6 +7,7 @@ from src.config import settings
 
 from ..context import AppContext
 from ..routers import (
+    expire_overdue_battles,
     expire_overdue_duels,
     expire_overdue_streaks,
     expire_overdue_votes,
@@ -20,7 +21,9 @@ from ..services.notification_ticker import NotificationTicker
 
 class DuelExpiry(BaseTask[AppContext[Any]]):
     async def run(self) -> None:
-        await expire_overdue_duels(self.ctx, self.ctx.bot)
+        ctx = self.ctx
+        await expire_overdue_duels(ctx, ctx.battle_sessions, ctx.bot)
+        await expire_overdue_battles(ctx, ctx.battle_sessions, ctx.bot)
 
 
 class FamilyVoteExpiry(BaseTask[AppContext[Any]]):

@@ -63,7 +63,7 @@
   - `ghoul/` — механика гуля. Внутри `GhoulRouter` доступ делится по двум проверкам: открыто
     (кнопка «я подписался», карточка гуля — `profile/`), подписка + регистрация гуля, подписка
     + живой гуль (`GhoulMiddleware`) — всё остальное: голод, статы, кагуне, бои с мобами, дуэли (`duel/`),
-    показ боя (`battle_text.py`, `battle_text_generator.py`).
+    и пошаговые бои (`battle_callbacks.py`, `battle_display.py`, `battle_messaging.py`).
   - `creator/` — админ-команды (`ADMIN_IDS` проверяет middleware пакета).
   - `moderator/` — модерация чата (модератор — админ Telegram с нужным правом):
     `punishments/` — мут, бан, кик и их снятие, `settings/` — сроки по умолчанию, голос
@@ -77,11 +77,39 @@
     для `fun/` и `ai/`), `promo_rewards.py` — общее для нескольких областей.
 - **`services/`** — бизнес-логика, без Telegram. Отправлять сообщения сервис может только
   через `Notifier` (`services/notify.py`, единственный модуль слоя, знающий про selfrot).
-  - `battle_engine/core/` — **чистый домен боя** без БД и Telegram (`Fighter`, `Battle`,
-    формулы). `battle_engine/engine.py` (`BattleEngine`) — мост: гуль → боец, мощь,
-    готовность к бою; `mob.py` — мобы.
-  - `battle.py` (`BattleService`) — бой целиком: участники, бой, здоровье после боя,
-    награды, история, лок и стадии дуэли. Отдаёт итог одним объектом, роутер только показывает.
+  - **Пошаговые бои** — модули соединены в одном направлении:
+
+    ```text
+    Telegram callback
+        → routers/ghoul/battle_callbacks.py
+        → services/battle.py (BattleService)
+            ├── services/battle_sessions.py (BattleSessionStore, только RAM)
+            ├── services/battle_engine/engine.py (BattleEngine, адаптер к Ghoul и MobService)
+            │   └── services/battle_engine/core/ (чистые правила боя)
+            ├── repositories/ (игроки, блокировки, история)
+            └── SessionServices (здоровье, голод, награды)
+        → routers/ghoul/battle_messaging.py и battle_display.py
+    ```
+
+    - `battle_engine/core/actions.py` — доступные действия; `fighter.py` — неизменяемый
+      `FighterSnapshot` и временный `CombatState`; `formulas.py` — урон, преимущество и
+      лечение; `state.py` — трата ресурсов и изменение состояний; `battle.py` — одновременное
+      разрешение действий и завершение боя; `round.py` — результат раунда; `ai.py` — архетипы
+      и выбор действий моба. Эти модули не знают о Telegram и БД.
+    - `battle_engine/engine.py` проверяет готовность гуля и строит снимок из модели БД.
+      `mob.py` создаёт профиль моба и его архетип; итоговая сила атаки моба дополнительно
+      балансируется `MOB_CONFIG.attack_power_multiplier`.
+    - `battle_sessions.py` хранит участников, ход, дедлайн, выбранные действия, намерение
+      моба и Telegram message id в памяти процесса. `BattleSessionStore` удаляет сессию
+      после боя; эти временные значения в БД не записываются.
+    - `battle.py` загружает участников, запускает сессию, передаёт действия в домен,
+      сохраняет итоговые здоровье и голод, историю и награды. Здесь же начинается и
+      завершается дуэль; выбора «всерьёз/фора» больше нет.
+    - Балансные коэффициенты находятся в `game_configs.py`; целевая доля побед и TTK
+      проверяются симуляцией в `tests/unit/combat_system_v2_test.py`.
+    - В `routers/ghoul/` обработчики переводят callback в действие сервиса, строят клавиатуру
+      и экран раунда, редактируют сообщения и обрабатывают таймауты. В `duel/` остаются
+      приглашение, согласие и выбор награды победителем.
   - `admin/` — сервисы админ-команд; `ghoul_game/`, `wordle_game/`, `video/` — мини-игры
     и нарезка видео.
   - `chart_game/` — игра «График» (`docs/design/chart-game.md`). `rounds.py` — чистое ядро

@@ -2,15 +2,15 @@ import logging
 
 from selfrot.exceptions import TelegramAPIError
 from selfrot.handlers import CallbackQueryHandler
-from selfrot.types import DataCallbackQuery, Message
+from selfrot.types import DataCallbackQuery
 
 from src.bot.dialogs import Dialogs
 
 from ....context import AppContext
 from ...utils import quiet_edit
-from .callback_data import DuelPress
-from .fight import finalize_outcome, run_and_announce_fight
-from .keyboards import consent_keyboard, fora_keyboard
+from ..duel_callback_data import DuelPress
+from .fight import finalize_outcome, start_duel_fight
+from .keyboards import consent_keyboard
 from .services import DuelServices
 
 logger = logging.getLogger(__name__)
@@ -23,26 +23,21 @@ class DuelPressHandler(CallbackQueryHandler[AppContext[DataCallbackQuery]]):
     async def handle(self) -> None:
         payload = self.press.parse(self.ctx)
         services = DuelServices.from_services(self.ctx)
-
         if payload.action in ("consent_initiator", "consent_target"):
             await self.consent(payload, services)
-        elif payload.action in ("fora_serious", "fora_handicap"):
-            await self.fora(payload, services)
         else:
             await self.outcome(payload, services)
 
     async def consent(self, payload: DuelPress, services: DuelServices) -> None:
         callback = self.ctx.callback_query
         bot = self.ctx.bot
-        duel_id = payload.duel_id
-
         field = (
             "initiator_consented"
             if payload.action == "consent_initiator"
             else "target_consented"
         )
         updated = await services.duel_service.atomic_update(
-            duel_id, "awaiting_consent", **{field: True}
+            payload.duel_id, "awaiting_consent", **{field: True}
         )
         if not updated:
             await callback.answer(
@@ -60,7 +55,7 @@ class DuelPressHandler(CallbackQueryHandler[AppContext[DataCallbackQuery]]):
                         text=self.ctx.text(Dialogs.duel.consent.one_confirmed()),
                         reply_markup=consent_keyboard(
                             self.ctx.text,
-                            duel_id,
+                            payload.duel_id,
                             updated.initiator_telegram_id,
                             updated.target_telegram_id,
                         ),
@@ -68,99 +63,46 @@ class DuelPressHandler(CallbackQueryHandler[AppContext[DataCallbackQuery]]):
             return
 
         await callback.answer(self.ctx.text(Dialogs.duel.consent.both_confirmed()))
-
         if updated.consent_message_id:
             try:
                 await bot.delete_message(
-                    chat_id=updated.chat_id, message_id=updated.consent_message_id
-                )
-            except TelegramAPIError:
-                pass
-
-        odds = await services.battle.duel_odds(updated)
-        if odds is None:
-            return
-
-        if not odds.needs_fora_choice:
-            session = await services.duel_service.atomic_update(
-                duel_id, "awaiting_consent", stage="running", compress_hp=True
-            )
-            if session:
-                await run_and_announce_fight(bot, session, services)
-            return
-
-        favored_id = odds.favored_telegram_id
-        session = await services.duel_service.atomic_update(
-            duel_id,
-            "awaiting_consent",
-            stage="awaiting_serious_or_handicap",
-            favored_telegram_id=favored_id,
-        )
-        if not session:
-            return
-
-        if not updated.is_private_origin:
-            try:
-                await bot.send_message(
                     chat_id=updated.chat_id,
-                    text=self.ctx.text(Dialogs.duel.consent.waiting_favored()),
+                    message_id=updated.consent_message_id,
                 )
             except TelegramAPIError:
-                pass
+                logger.warning("duel %s: failed to remove the invitation", updated.id)
 
-        text = await services.languages.text_for(favored_id)
-        try:
-            await bot.send_message(
-                chat_id=favored_id,
-                text=text(Dialogs.duel.fora.question()),
-                reply_markup=fora_keyboard(text, duel_id, favored_id),
-            )
-        except TelegramAPIError:
-            logger.warning("duel %s: failed to DM fora choice", duel_id)
-
-    async def fora(self, payload: DuelPress, services: DuelServices) -> None:
-        callback = self.ctx.callback_query
-
-        session = await services.duel_service.atomic_update(
-            payload.duel_id,
-            "awaiting_serious_or_handicap",
-            stage="running",
-            compress_hp=payload.action == "fora_handicap",
+        duel = await services.duel_service.atomic_update(
+            updated.id, "awaiting_consent", stage="running"
         )
-        if not session:
-            await callback.answer(self.ctx.text(Dialogs.duel.stale()), show_alert=True)
-            return
-
-        await callback.answer(self.ctx.text(Dialogs.duel.accepted()))
-        if isinstance(callback.message, Message):
-            with quiet_edit("duel"):
-                await callback.message.edit_text(
-                    self.ctx.text(Dialogs.duel.fora.starting())
-                )
-
-        await run_and_announce_fight(self.ctx.bot, session, services)
+        if duel is not None:
+            await start_duel_fight(bot, duel, self.ctx)
 
     async def outcome(self, payload: DuelPress, services: DuelServices) -> None:
         callback = self.ctx.callback_query
-
-        session = await services.duel_service.atomic_update(
+        duel = await services.duel_service.atomic_update(
             payload.duel_id,
             "awaiting_winner_choice",
             stage="done",
             winner_choice=payload.action,
         )
-        if not session:
+        if not duel:
             await callback.answer(self.ctx.text(Dialogs.duel.stale()), show_alert=True)
             return
 
         await callback.answer(self.ctx.text(Dialogs.duel.accepted()))
-        await finalize_outcome(self.ctx.bot, session, payload.action, services)
+        await finalize_outcome(self.ctx.bot, duel, payload.action, services)
 
 
-class NotYourDuelButtonHandler(CallbackQueryHandler[AppContext[DataCallbackQuery]]):
+class NotYourDuelButtonHandler(
+    CallbackQueryHandler[AppContext[DataCallbackQuery]]
+):
     query = DuelPress.filter()
 
     async def handle(self) -> None:
         await self.ctx.callback_query.answer(
             self.ctx.text(Dialogs.duel.not_your_button()), show_alert=True
         )
+
+
+__all__ = ["DuelPressHandler", "NotYourDuelButtonHandler"]

@@ -6,6 +6,8 @@ from .combat_power import CombatPowerRouter
 from .duel import DuelRouter, expire_overdue_duels
 from .eat_human import EatHumanRouter
 from .evolution import EvolutionRouter
+from .battle_callbacks import BattleRouter
+from .battle_expiry import expire_overdue_battles
 from .middleware import GhoulMiddleware
 from .mob_fight import MobFightRouter
 from .passive_status import PassiveStatusRouter
@@ -37,6 +39,7 @@ class GhoulAliveRouter(BaseRouter[AppContext]):
         EatHumanRouter,
         EvolutionRouter,
         MobFightRouter,
+        BattleRouter,
         DuelRouter,
         CombatPowerRouter,
         PromoRouter,
@@ -55,6 +58,7 @@ class GhoulRouter(BaseRouter[AppContext]):
 
 __all__ = [
     "GhoulRouter",
+    "expire_overdue_battles",
     "expire_overdue_duels",
     "expire_overdue_streaks",
 ]

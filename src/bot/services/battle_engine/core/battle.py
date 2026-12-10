@@ -1,193 +1,269 @@
 from __future__ import annotations
 
-import random
-from dataclasses import dataclass, replace
-from typing import List, Optional
+from dataclasses import dataclass, field
 
-from ....game_configs import BATTLE_CONFIG
-from .actions import AttackAction, FastAttackAction, RegenAction, RoundAction, RoundActionType
-from .fighter import EffectiveStats, Fighter
-from .formulas import compress_stat_advantage, resolve_extra_hit_counts
-from .hit import resolve_hit
+from ....game_configs import BATTLE_CONFIG, COMBAT_CONFIG
+from ....types import KaguneType
+from .actions import CombatAction
+from .ai import MobArchetype
+from .fighter import CombatState
+from .formulas import advantage, hp_damage, posture_damage, round_healing
 from .round import RoundResult
-
-_default_rng = random.Random()
-
-
-@dataclass(frozen=True)
-class BattleResult:
-    rounds: List[RoundResult]
-    winner: Optional[str]
-    ended_naturally: bool
-    final_hp_a: float
-    final_hp_b: float
-    stats_a: EffectiveStats
-    stats_b: EffectiveStats
+from .state import add_posture_damage, can_choose_action, spend_hunger, take_hp_damage
 
 
+@dataclass
 class Battle:
-    def __init__(
-        self,
-        fighter_a: Fighter,
-        fighter_b: Fighter,
-        max_rounds: Optional[int] = None,
-        compress_hp: bool = True,
-    ) -> None:
-        self.fighter_a = fighter_a
-        self.fighter_b = fighter_b
-        if compress_hp:
-            self._compress_hp_pools()
-        self.max_rounds = max_rounds if max_rounds is not None else BATTLE_CONFIG.max_rounds
-        self.rounds: List[RoundResult] = []
-        self._round_number = 0
-        self._finished = False
-        # HP до последнего раунда нужно для тай-брейка при обоюдном нокауте; берётся уже
-        # после сжатия пулов.
-        self._hp_a_before_last = fighter_a.current_hp
-        self._hp_b_before_last = fighter_b.current_hp
+    fighter_a: CombatState
+    fighter_b: CombatState
+    enemy_archetype: MobArchetype | None = None
+    enemy_intent: CombatAction | None = None
+    history_a: list[CombatAction] = field(default_factory=list)
+    history_b: list[CombatAction] = field(default_factory=list)
+    rounds: list[RoundResult] = field(default_factory=list)
+    winner: str | None = None
+    finished: bool = False
 
-    def _compress_hp_pools(self) -> None:
-        health_a = self.fighter_a.stats.health
-        health_b = self.fighter_b.stats.health
-        compressed_a = compress_stat_advantage(health_a, health_b)
-        compressed_b = compress_stat_advantage(health_b, health_a)
-
-        for fighter, old_health, new_health in (
-            (self.fighter_a, health_a, compressed_a),
-            (self.fighter_b, health_b, compressed_b),
-        ):
-            fraction_remaining = fighter.current_hp / old_health if old_health > 0 else 0.0
-            fighter.stats = replace(fighter.stats, health=new_health)
-            fighter.current_hp = new_health * fraction_remaining
+    @property
+    def round_number(self) -> int:
+        return len(self.rounds)
 
     @property
     def is_finished(self) -> bool:
-        return self._finished or self._round_number >= self.max_rounds
+        return self.finished
 
-    def play_round(self, rng: random.Random = _default_rng) -> RoundResult:
-        if self._finished:
-            raise RuntimeError("Battle already finished - can't play another round")
-
-        self._round_number += 1
-        self._hp_a_before_last = self.fighter_a.current_hp
-        self._hp_b_before_last = self.fighter_b.current_hp
-
-        result = self._play_one_round(self._round_number, rng)
-        self.rounds.append(result)
-
-        if self.fighter_a.is_defeated or self.fighter_b.is_defeated:
-            self._finished = True
-
-        return result
-
-    def run(self, rng: random.Random = _default_rng) -> BattleResult:
-        while not self.is_finished:
-            self.play_round(rng)
-        return self._build_result()
-
-    def _play_one_round(self, round_number: int, rng: random.Random) -> RoundResult:
-        # Снимок до decide_action: после него не отличить гарантированный прок регенерации
-        # от вероятностного.
-        a_guaranteed_available = not self.fighter_a.regen_guaranteed_used
-        b_guaranteed_available = not self.fighter_b.regen_guaranteed_used
-
-        action_a_type = self.fighter_a.decide_action(self.fighter_b, rng)
-        action_b_type = self.fighter_b.decide_action(self.fighter_a, rng)
-
-        extra_a, extra_b = resolve_extra_hit_counts(
-            self.fighter_a.stats.speed, self.fighter_b.stats.speed, rng
-        )
-
-        actions_a, damage_to_b = self._resolve_participant(
-            self.fighter_a, self.fighter_b, action_a_type, a_guaranteed_available, extra_a, rng
-        )
-        actions_b, damage_to_a = self._resolve_participant(
-            self.fighter_b, self.fighter_a, action_b_type, b_guaranteed_available, extra_b, rng
-        )
-
-        self.fighter_a.take_damage(damage_to_a)
-        self.fighter_b.take_damage(damage_to_b)
-
-        return RoundResult(
-            round_number=round_number,
-            actions_a=actions_a,
-            actions_b=actions_b,
-            damage_to_a=damage_to_a,
-            damage_to_b=damage_to_b,
-        )
-
-    def _resolve_participant(
+    def play_round(
         self,
-        fighter: Fighter,
-        opponent: Fighter,
-        action_type: RoundActionType,
-        guaranteed_was_available: bool,
-        extra_hits: int,
-        rng: random.Random,
-    ) -> "tuple[List[RoundAction], float]":
-        actions: List[RoundAction] = []
-        damage_dealt = 0.0
+        action_a: CombatAction,
+        action_b: CombatAction,
+        *,
+        stance_multiplier_a: float = 1.0,
+        stance_multiplier_b: float = 1.0,
+    ) -> RoundResult:
+        if self.finished:
+            raise RuntimeError("Battle is already finished")
+        if not can_choose_action(self.fighter_a, action_a):
+            raise ValueError(f"{action_a.value} is unavailable for fighter A")
+        if not can_choose_action(self.fighter_b, action_b):
+            raise ValueError(f"{action_b.value} is unavailable for fighter B")
 
-        if action_type is RoundActionType.REGEN:
-            healed = fighter.apply_heal(opponent, rng)
-            actions.append(RegenAction(healed=healed, was_guaranteed=guaranteed_was_available))
-        elif action_type is RoundActionType.ATTACK:
-            hit = resolve_hit(fighter, opponent, rng)
-            actions.append(AttackAction(hit=hit))
-            damage_dealt += hit.damage
+        self.rounds.append(
+            self._resolve_round(
+                action_a,
+                action_b,
+                stance_multiplier_a=stance_multiplier_a,
+                stance_multiplier_b=stance_multiplier_b,
+            )
+        )
+        self.history_a.append(action_a)
+        self.history_b.append(action_b)
+        self._finish_if_needed()
+        return self.rounds[-1]
+
+    def _resolve_round(
+        self,
+        action_a: CombatAction,
+        action_b: CombatAction,
+        *,
+        stance_multiplier_a: float,
+        stance_multiplier_b: float,
+    ) -> RoundResult:
+        a, b = self.fighter_a, self.fighter_b
+        was_broken_a, was_broken_b = a.broken, b.broken
+        spend_hunger(a, action_a)
+        spend_hunger(b, action_b)
+
+        if action_a is CombatAction.CONCENTRATE:
+            a.hunger = min(
+                COMBAT_CONFIG.max_hunger,
+                a.hunger + COMBAT_CONFIG.concentration_hunger,
+            )
+            a.posture = min(
+                a.posture_limit, a.posture + COMBAT_CONFIG.concentration_posture
+            )
+        if action_b is CombatAction.CONCENTRATE:
+            b.hunger = min(
+                COMBAT_CONFIG.max_hunger,
+                b.hunger + COMBAT_CONFIG.concentration_hunger,
+            )
+            b.posture = min(
+                b.posture_limit, b.posture + COMBAT_CONFIG.concentration_posture
+            )
+
+        hp_a = hp_b = posture_a = posture_b = healed_a = healed_b = 0.0
+        if action_a is CombatAction.QUICK_STRIKE and action_b is CombatAction.PARRY:
+            posture_a += self._reflect_parry(b, a)
+        elif action_b is CombatAction.QUICK_STRIKE and action_a is CombatAction.PARRY:
+            posture_b += self._reflect_parry(a, b)
+
+        if action_a is CombatAction.CRUSHING_BLOW and action_b is CombatAction.PARRY:
+            posture_b += self._crushing_counter_posture(a, b)
+            hp_b += hp_damage(
+                a,
+                b,
+                action=action_a,
+                guard_multiplier=(
+                    COMBAT_CONFIG.broken_hp_multiplier if b.broken else 1.0
+                ),
+            )
+        elif action_b is CombatAction.CRUSHING_BLOW and action_a is CombatAction.PARRY:
+            posture_a += self._crushing_counter_posture(b, a)
+            hp_a += hp_damage(
+                b,
+                a,
+                action=action_b,
+                guard_multiplier=(
+                    COMBAT_CONFIG.broken_hp_multiplier if a.broken else 1.0
+                ),
+            )
+        elif action_a is CombatAction.QUICK_STRIKE and action_b is CombatAction.CRUSHING_BLOW:
+            posture_b += self._attack_posture(
+                a,
+                b,
+                action_a,
+                action_b,
+                stance=stance_multiplier_a,
+                bonus=COMBAT_CONFIG.quick_strike_bonus_posture,
+            )
+            hp_b += hp_damage(a, b, action=action_a)
+        elif action_b is CombatAction.QUICK_STRIKE and action_a is CombatAction.CRUSHING_BLOW:
+            posture_a += self._attack_posture(
+                b,
+                a,
+                action_b,
+                action_a,
+                stance=stance_multiplier_b,
+                bonus=COMBAT_CONFIG.quick_strike_bonus_posture,
+            )
+            hp_a += hp_damage(b, a, action=action_b)
         else:
-            # DEFENSE и IDLE decide_action пока не возвращает; если начнёт, лучше упасть,
-            # чем молча посчитать не то.
-            raise NotImplementedError(f"RoundActionType {action_type} ещё не реализован")
+            hp_b += self._attack(a, b, action_a, action_b)
+            hp_a += self._attack(b, a, action_b, action_a)
+            posture_b += self._attack_posture(
+                a, b, action_a, action_b, stance=stance_multiplier_a
+            )
+            posture_a += self._attack_posture(
+                b, a, action_b, action_a, stance=stance_multiplier_b
+            )
 
-        for _ in range(extra_hits):
-            hit = resolve_hit(fighter, opponent, rng, is_fast_attack=True)
-            actions.append(FastAttackAction(hit=hit))
-            damage_dealt += hit.damage
-
-        return actions, damage_dealt
-
-    def _build_result(self) -> BattleResult:
-        hp_a, hp_b = self.fighter_a.current_hp, self.fighter_b.current_hp
-        ended_naturally = self.fighter_a.is_defeated or self.fighter_b.is_defeated
-
-        if self.fighter_a.is_defeated and self.fighter_b.is_defeated:
-            # Обоюдный нокаут: побеждает тот, у кого HP до последнего раунда было выше, при
-            # равенстве ничья.
-            if self._hp_a_before_last > self._hp_b_before_last:
-                winner: Optional[str] = "a"
-            elif self._hp_b_before_last > self._hp_a_before_last:
-                winner = "b"
-            else:
-                winner = None
-
-            # Победитель обоюдного нокаута показывается с mutual_ko_winner_hp, а не с 0: «0
-            # против 0» выглядит как монетка.
-            if winner == "a":
-                hp_a = BATTLE_CONFIG.mutual_ko_winner_hp
-            elif winner == "b":
-                hp_b = BATTLE_CONFIG.mutual_ko_winner_hp
-        elif self.fighter_a.is_defeated:
-            winner = "b"
-        elif self.fighter_b.is_defeated:
-            winner = "a"
-        else:
-            if hp_a > hp_b:
-                winner = "a"
-            elif hp_b > hp_a:
-                winner = "b"
-            else:
-                winner = None
-
-        return BattleResult(
-            rounds=self.rounds,
-            winner=winner,
-            ended_naturally=ended_naturally,
-            final_hp_a=hp_a,
-            final_hp_b=hp_b,
-            stats_a=self.fighter_a.stats,
-            stats_b=self.fighter_b.stats,
+        received_a = take_hp_damage(a, hp_a)
+        received_b = take_hp_damage(b, hp_b)
+        add_posture_damage(a, posture_a)
+        add_posture_damage(b, posture_b)
+        self._recover_from_break(a, was_broken_a, received_a)
+        self._recover_from_break(b, was_broken_b, received_b)
+        healed_a += self._regenerate(a, b)
+        healed_b += self._regenerate(b, a)
+        return RoundResult(
+            number=self.round_number + 1,
+            action_a=action_a,
+            action_b=action_b,
+            hp_damage_a=hp_a,
+            hp_damage_b=hp_b,
+            posture_damage_a=posture_a,
+            posture_damage_b=posture_b,
+            healed_a=healed_a,
+            healed_b=healed_b,
+            broken_a=a.broken,
+            broken_b=b.broken,
         )
 
+    @staticmethod
+    def _recover_from_break(
+        state: CombatState, was_broken: bool, received_damage: float
+    ) -> None:
+        if was_broken and received_damage > 0:
+            state.broken = False
+            state.posture = COMBAT_CONFIG.broken_posture
 
-__all__ = ["BattleResult", "Battle"]
+    def _attack(
+        self,
+        attacker: CombatState,
+        target: CombatState,
+        action: CombatAction,
+        opposing_action: CombatAction,
+    ) -> float:
+        if action not in (CombatAction.QUICK_STRIKE, CombatAction.CRUSHING_BLOW):
+            return 0.0
+        if action is CombatAction.QUICK_STRIKE and opposing_action is CombatAction.PARRY:
+            return 0.0
+        if action is CombatAction.CRUSHING_BLOW and opposing_action is CombatAction.QUICK_STRIKE:
+            return 0.0
+        multiplier = (
+            COMBAT_CONFIG.attack_multiplier_vs_concentrate
+            if opposing_action is CombatAction.CONCENTRATE
+            else 1.0
+        )
+        return hp_damage(
+            attacker,
+            target,
+            action=action,
+            action_multiplier=multiplier,
+        )
+
+    def _attack_posture(
+        self,
+        attacker: CombatState,
+        target: CombatState,
+        action: CombatAction,
+        opposing_action: CombatAction,
+        *,
+        stance: float,
+        bonus: float = 0,
+    ) -> float:
+        if action not in (CombatAction.QUICK_STRIKE, CombatAction.CRUSHING_BLOW):
+            return 0.0
+        if action is CombatAction.QUICK_STRIKE and opposing_action is CombatAction.PARRY:
+            return 0.0
+        if action is CombatAction.CRUSHING_BLOW and opposing_action is CombatAction.QUICK_STRIKE:
+            return 0.0
+        damage = posture_damage(
+            attacker, target, action=action, stance_multiplier=stance
+        ) + bonus
+        return damage
+
+    def _reflect_parry(self, defender: CombatState, attacker: CombatState) -> float:
+        reflection = 45 * advantage(
+            defender.effective_dexterity, attacker.effective_speed
+        )
+        if KaguneType.KOUKAKU in defender.kagune_types:
+            reflection *= COMBAT_CONFIG.koukaku_parry_multiplier
+        return reflection
+
+    @staticmethod
+    def _crushing_counter_posture(
+        attacker: CombatState, target: CombatState
+    ) -> float:
+        damage = min(target.posture, COMBAT_CONFIG.crushing_parry_posture_damage)
+        if KaguneType.RINKAKU in attacker.kagune_types:
+            damage *= COMBAT_CONFIG.rinkaku_crushing_blow_multiplier
+        if KaguneType.RINKAKU in target.kagune_types:
+            damage *= COMBAT_CONFIG.rinkaku_posture_damage_multiplier
+        return damage
+
+    def _regenerate(self, healer: CombatState, enemy: CombatState) -> float:
+        if (
+            healer.hunger <= COMBAT_CONFIG.regeneration_threshold
+            or healer.broken
+            or healer.is_defeated
+        ):
+            return 0.0
+        heal = round_healing(healer, enemy)
+        healed = min(heal, healer.max_health - healer.hp)
+        healer.hp += healed
+        healer.hunger -= COMBAT_CONFIG.regeneration_hunger_cost
+        return healed
+
+    def _finish_if_needed(self) -> None:
+        a, b = self.fighter_a, self.fighter_b
+        if a.is_defeated or b.is_defeated:
+            if a.is_defeated and b.is_defeated:
+                self.winner = None
+            else:
+                self.winner = "b" if a.is_defeated else "a"
+            self.finished = True
+        elif self.round_number >= BATTLE_CONFIG.max_rounds:
+            self.winner = None
+            self.finished = True
+
+__all__ = ["Battle"]

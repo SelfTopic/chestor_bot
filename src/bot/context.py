@@ -32,6 +32,7 @@ from .services.media_paths import media_for, random_file
 from .services.notify import Notifier, SelfrotBotNotifier
 from .session_services import SessionServices
 from .services.analytics import AnalyticsRecorder
+from .services.battle_sessions import BattleSessionStore
 from .services.chart_game import ChartGameService
 from .services.roulette import RouletteService
 from .services.quiz import QuizService
@@ -79,6 +80,7 @@ class AppContext(BaseContext[TEvent], SessionServices):
     video_cutter_service: VideoCutterService
     video_worker: VideoWorker
     analytics: AnalyticsRecorder
+    battle_sessions: BattleSessionStore
     # Ставит SyncEntitiesMiddleware; у фоновой задачи апдейта нет, она говорит по-русски.
     language: str = field(default=BASE_LANGUAGE, init=False)
     _administrators: list[ChatMember] | None = field(

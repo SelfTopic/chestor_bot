@@ -4,76 +4,54 @@ from selfrot import Bot
 from selfrot.exceptions import TelegramAPIError
 
 from src.bot.dialogs import Dialogs, LineText
+from src.bot.session_services import SessionServices
 from src.database.models import DuelSession
 
 from ....repositories.fight import Score
 from ....services.battle import DuelOutcome
-from ...utils import quiet_edit
-from ..battle_text import BattleMessage
-from ..battle_text_generator import BattleTextGenerator
-from .keyboards import outcome_keyboard
+from ..battle_messaging import send_duel_prompts
 from .services import DuelServices
 
 logger = logging.getLogger(__name__)
 
 
-async def run_and_announce_fight(
-    bot: Bot, duel: DuelSession, services: DuelServices
-) -> DuelSession | None:
-    fight = await services.battle.fight_duel(duel)
-    if fight is None:
-        return None
-
-    # Бой уходит и в группу, и в лички участников: каждому чату — на его языке.
-    async def announce(chat_id: int) -> int | None:
-        language = await services.languages.of_chat(chat_id)
-        message = BattleMessage(
-            BattleTextGenerator(services.dialogs, language), fight.report
-        )
-        keyboard = (
-            outcome_keyboard(
-                services.dialogs.text_in(language), duel.id, fight.winner_telegram_id
-            )
-            if fight.winner_telegram_id
-            else None
-        )
-        sent = await message.send(bot, chat_id, keyboard)
-        if sent is None:
-            logger.warning("duel %s: failed to announce fight result to %s", duel.id, chat_id)
-            return None
-        return sent.message_id
-
-    outcome_message_id = None
-    if duel.is_private_origin:
-        await announce(duel.initiator_telegram_id)
-        await announce(duel.target_telegram_id)
-    else:
-        outcome_message_id = await announce(duel.chat_id)
-
-    return await services.battle.finish_duel_fight(duel, fight, outcome_message_id)
+async def start_duel_fight(
+    bot: Bot, duel: DuelSession, services: SessionServices
+) -> None:
+    session = await services.battle_service.start_duel(duel)
+    if session is None:
+        return
+    if not await send_duel_prompts(bot, services, session):
+        await services.battle_service.cancel_duel_start(session)
 
 
 async def finalize_outcome(
     bot: Bot, duel: DuelSession, action: str, services: DuelServices
 ) -> None:
     outcome = await services.battle.resolve_duel_outcome(duel, action)
-
-    if duel.outcome_message_id:
-        with quiet_edit("duel outcome"):
+    outcome_chat_id = duel.winner_telegram_id
+    if duel.outcome_message_id is not None and outcome_chat_id is not None:
+        try:
             await bot.edit_message_reply_markup(
-                chat_id=duel.chat_id, message_id=duel.outcome_message_id, reply_markup=None
+                chat_id=outcome_chat_id,
+                message_id=duel.outcome_message_id,
+                reply_markup=None,
             )
+        except TelegramAPIError:
+            logger.warning("duel %s: failed to remove the outcome buttons", duel.id)
 
     chat_ids = {duel.initiator_telegram_id, duel.target_telegram_id}
     if not duel.is_private_origin:
         chat_ids.add(duel.chat_id)
 
     for chat_id in chat_ids:
-        text = outcome_text(await services.languages.text_for(chat_id), outcome)
+        text = await services.languages.text_for(chat_id)
         try:
-            await bot.send_message(chat_id=chat_id, text=text)
+            await bot.send_message(
+                chat_id=chat_id, text=outcome_text(text, outcome)
+            )
         except TelegramAPIError:
-            pass
+            logger.warning("duel %s: failed to send outcome to %s", duel.id, chat_id)
 
 
 def outcome_text(text: LineText, outcome: DuelOutcome) -> str:

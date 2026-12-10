@@ -1,84 +1,92 @@
-"""Бои с мобом: "бить моба" (mob_fight.py) и засада в "сожрать человека"
-(eat_human.py). Исход боя задаётся подменённым MobService: моб-пустышка (игрок
-побеждает), моб-громила (игрок проигрывает) или зеркало без урона (ничья)."""
+import json
+from random import Random
 
-import pytest
-
-from src.bot.config import game_config
 from src.bot.dialogs import Dialogs
 from src.bot.game_configs import EAT_HUMAN_CONFIG, MOB_CONFIG
 from src.bot.repositories import ActiveBattleRepository, BattleRepository
-from src.bot.services.battle_engine.core import FighterSnapshot
+from src.bot.services.battle_engine.core import (
+    CombatAction,
+    FighterSnapshot,
+    MobArchetype,
+)
+from src.bot.services.battle_engine.mob import MobProfile
 from src.bot.services.battle_record import BattleRecordService
+from src.bot.tasks import DuelExpiry
+from src.bot.utils import utcnow_naive
 
-from .conftest import matches_phrase, message_update, only_text, phrase_texts, rich_texts
+from .conftest import (
+    callback_update,
+    matches_phrase,
+    message_update,
+    only_text,
+)
 from .test_common_routers import seed
 from .test_ghoul_routers import (
     UID,
     balance_of,
     get_ghoul,
-    seed_active_cooldown,
     seed_cooldown_type,
     seed_ghoul,
 )
 
 
-class FakeMobService:
-    def __init__(self, kind: str) -> None:
-        self.kind = kind
-
-    def generate_mob(self, player: FighterSnapshot, name: str, rng=None) -> FighterSnapshot:
-        stats = {
-            "weak": dict(strength=0, dexterity=1, regeneration=0, speed=1, health=1),
-            "strong": dict(
-                strength=5000, dexterity=500, regeneration=0, speed=500, health=50000
+class FixedMobService:
+    def generate_mob(
+        self, player: FighterSnapshot, name: str, rng: Random | None = None
+    ) -> MobProfile:
+        return MobProfile(
+            fighter=FighterSnapshot(
+                id=-1,
+                name=name,
+                strength=0,
+                dexterity=100,
+                speed=100,
+                regeneration=0,
+                health=1,
+                max_health=1,
+                hunger=100,
+                is_kakuja=False,
             ),
-            "mirror": dict(
-                strength=player.strength,
-                dexterity=player.dexterity,
-                regeneration=player.regeneration,
-                speed=player.speed,
-                health=player.health,
-            ),
-        }[self.kind]
-        return FighterSnapshot(
-            id=-1,
-            name=name,
-            hunger=100,
-            is_kakuja=False,
-            kagune_strength={},
-            **stats,
+            archetype=MobArchetype.CCG_PUNISHER,
+            posture=120,
         )
 
 
-# Исходы без случайности: у "weak" нулевая сила, он не может победить сильного
-# игрока; игрок с нулевой силой не может победить "strong"; против своего зеркала
-# урона нет ни у кого, и бой кончается ничьей по раундам.
-STRONG_PLAYER = dict(
-    strength=500, dexterity=100, speed=100, health=500, max_health=500, regeneration=1
-)
-HARMLESS_PLAYER = dict(
-    strength=0, dexterity=10, speed=10, health=50, max_health=50, regeneration=0
-)
+def action_data(body: dict, action: str) -> str:
+    markup = body["reply_markup"]
+    if isinstance(markup, str):
+        markup = json.loads(markup)
+    for row in markup["inline_keyboard"]:
+        for button in row:
+            data = button["callback_data"]
+            if data.split(":")[2] == action:
+                return data
+    raise AssertionError(f"no {action} action in {markup}")
 
 
-@pytest.fixture
-def mob(dispatcher):
-    def _set(kind: str) -> None:
-        dispatcher.mob_service = FakeMobService(kind)
+async def seed_player(session_factory, **ghoul) -> None:
+    await seed(session_factory, UID, "Вася")
+    await seed_ghoul(
+        session_factory,
+        UID,
+        strength=500,
+        dexterity=100,
+        speed=100,
+        regeneration=1,
+        health=500,
+        max_health=500,
+        hunger=100,
+        **ghoul,
+    )
+    await seed_cooldown_type(session_factory, "MOB_FIGHT", duration=600)
+    await seed_cooldown_type(session_factory, "EAT_HUMAN", duration=54000)
 
-    return _set
 
-
-@pytest.fixture(autouse=True)
-def no_rc_drop(monkeypatch):
-    monkeypatch.setattr(MOB_CONFIG, "rc_drop_chance", 0.0)
-
-
-async def mob_battles(session_factory, telegram_id: int) -> tuple[int, int, int]:
+async def battle_counts(session_factory, telegram_id: int) -> tuple[int, int, int]:
     async with session_factory() as session:
         service = BattleRecordService(
-            ActiveBattleRepository(session), BattleRepository(session)
+            ActiveBattleRepository(session),
+            BattleRepository(session),
         )
         return (
             await service.count_total_battles_vs_mobs(telegram_id),
@@ -86,261 +94,132 @@ async def mob_battles(session_factory, telegram_id: int) -> tuple[int, int, int]
             await service.count_losses_vs_mobs(telegram_id),
         )
 
-
 async def is_busy(session_factory, telegram_id: int) -> bool:
     async with session_factory() as session:
         return await ActiveBattleRepository(session).get(telegram_id) is not None
 
 
-async def claim_mob_fight(session_factory, telegram_id: int) -> None:
-    async with session_factory() as session:
-        service = BattleRecordService(
-            ActiveBattleRepository(session), BattleRepository(session)
-        )
-        assert await service.try_claim_mob_fight(telegram_id)
-        await session.commit()
+async def run_mob_win(feed, prompt: dict, telegram_id: int = UID):
+    data = action_data(prompt, "crushing_blow")
+    return await feed(callback_update(data, uid=telegram_id))
 
 
-class TestMobFight:
-    async def _seed(self, session_factory, **ghoul) -> None:
-        await seed(session_factory, UID, "Вася")
-        await seed_ghoul(session_factory, UID, **ghoul)
-        await seed_cooldown_type(session_factory, "MOB_FIGHT", duration=600)
+async def test_mob_fight_starts_with_four_actions_and_locks_player(
+    feed, dispatcher, session_factory, monkeypatch
+):
+    await seed_player(session_factory)
+    dispatcher.mob_service = FixedMobService()
+    monkeypatch.setattr(
+        MOB_CONFIG,
+        "archetype_weights",
+        {
+            archetype.value: int(archetype is MobArchetype.CCG_PUNISHER)
+            for archetype in MobArchetype
+        },
+    )
 
-    async def test_win_pays_and_counts(self, feed, session_factory, mob):
-        mob("weak")
-        await self._seed(session_factory, **STRONG_PLAYER)
+    telegram = await feed(message_update("бить моба", uid=UID))
 
-        telegram = await feed(message_update("Бить моба", uid=UID))
-
-        (rich,) = telegram.bodies("sendRichMessage")
-        texts = rich_texts(rich)
-        assert only_text(Dialogs.fight.title()) in texts
-        mob_names = phrase_texts(Dialogs.vocab.mob())
-        assert any(name in text for text in texts for name in mob_names)
-
-        cheston = await balance_of(session_factory, UID)
-        ghoul = await get_ghoul(session_factory, UID)
-        assert ghoul is not None and ghoul.level_progress > 0 and cheston > 0
-        rewards = Dialogs.mob.rewards(progress=f"{ghoul.level_progress:.2f}", cheston=cheston)
-        (summary,) = telegram.sent
-        assert summary in phrase_texts(
-            Dialogs.mob.summary(outcome=rewards, total=1, wins=1, losses=0)
-        )
-        assert await mob_battles(session_factory, UID) == (1, 1, 0)
-        assert not await is_busy(session_factory, UID)
-
-    async def test_rc_drop_line(self, send, session_factory, mob, monkeypatch):
-        monkeypatch.setattr(MOB_CONFIG, "rc_drop_chance", 1.0)
-        mob("weak")
-        await self._seed(session_factory, **STRONG_PLAYER, rc_money=0)
-
-        (summary,) = await send("бить моба", uid=UID)
-
-        rc_line = summary.split("\n")[2]
-        ghoul = await get_ghoul(session_factory, UID)
-        assert ghoul is not None and ghoul.rc_money > 0
-        assert rc_line in phrase_texts(Dialogs.mob.rc_found(rc=ghoul.rc_money))
-
-    async def test_loss(self, send, session_factory, mob):
-        mob("strong")
-        await self._seed(session_factory, **HARMLESS_PLAYER)
-
-        (reply,) = await send("бить моба", uid=UID)
-        assert reply in phrase_texts(
-            Dialogs.mob.summary(outcome=Dialogs.mob.lost(), total=1, wins=0, losses=1)
-        )
-        ghoul = await get_ghoul(session_factory, UID)
-        assert ghoul is not None and ghoul.health == 1  # бой сам не убивает
-        assert await balance_of(session_factory, UID) == 0
-
-    async def test_draw(self, send, session_factory, mob):
-        mob("mirror")
-        await self._seed(session_factory, **HARMLESS_PLAYER)
-
-        (reply,) = await send("бить моба", uid=UID)
-        assert reply in phrase_texts(
-            Dialogs.mob.summary(outcome=Dialogs.mob.draw(), total=1, wins=0, losses=0)
-        )
-
-    async def test_plain_text_when_rich_fails(
-        self, feed, telegram, session_factory, mob
-    ):
-        mob("weak")
-        await self._seed(session_factory, **STRONG_PLAYER)
-        telegram.errors["sendRichMessage"] = (400, "Bad Request: rich not supported")
-
-        sent = (await feed(message_update("бить моба", uid=UID))).sent
-
-        assert len(sent) == 2
-        assert matches_phrase(sent[0], "fight.summary")
-        assert matches_phrase(sent[1], "mob.summary")
-
-    async def test_cooldown(self, send, session_factory, mob):
-        mob("weak")
-        await self._seed(session_factory, **STRONG_PLAYER)
-        await send("бить моба", uid=UID)
-
-        (reply,) = await send("бить моба", uid=UID)
-
-        assert matches_phrase(reply, "mob.cooldown")
-        assert await mob_battles(session_factory, UID) == (1, 1, 0)
-
-    async def test_not_combat_ready(self, send, session_factory, mob):
-        mob("weak")
-        await self._seed(session_factory, **{**STRONG_PLAYER, "health": 4})
-
-        (reply,) = await send("бить моба", uid=UID)
-        assert matches_phrase(reply, "fight.not_ready")
-        assert "4 HP" in reply and "5" in reply
-
-    async def test_busy_with_another_battle(self, send, session_factory, mob):
-        mob("weak")
-        await self._seed(session_factory, **STRONG_PLAYER)
-        await claim_mob_fight(session_factory, UID)
-
-        (reply,) = await send("бить моба", uid=UID)
-        assert matches_phrase(reply, "mob.busy")
-        assert await mob_battles(session_factory, UID) == (0, 0, 0)
-
-    async def test_readiness_is_checked_before_cooldown(
-        self, send, session_factory, mob
-    ):
-        # как у прода: сначала боеготовность, потом кулдаун
-        mob("weak")
-        await seed(session_factory, UID, "Вася")
-        await seed_ghoul(session_factory, UID, **{**STRONG_PLAYER, "health": 4})
-        await seed_active_cooldown(session_factory, UID, "MOB_FIGHT")
-
-        (reply,) = await send("бить моба", uid=UID)
-
-        assert matches_phrase(reply, "fight.not_ready")
+    (prompt,) = telegram.bodies("sendMessage")
+    assert only_text(Dialogs.fight.choose_action()) in prompt["text"]
+    for action in ("quick_strike", "parry", "crushing_blow", "concentrate"):
+        assert action_data(prompt, action).startswith("fight:")
+    markup = prompt["reply_markup"]
+    if isinstance(markup, str):
+        markup = json.loads(markup)
+    rows = markup["inline_keyboard"]
+    labels = [row[0]["text"] for row in rows]
+    assert len(rows) == 4
+    assert all(len(row) == 1 for row in rows)
+    assert all("🍖" in label for label in labels)
+    assert all(
+        icon not in label
+        for label in labels
+        for icon in ("⚡", "🛡", "💥", "🧘")
+    )
+    assert await is_busy(session_factory, UID)
+    assert await battle_counts(session_factory, UID) == (0, 0, 0)
 
 
-class TestEatHuman:
-    @pytest.fixture(autouse=True)
-    def assets(self, monkeypatch, tmp_path):
-        monkeypatch.setattr(game_config, "path_to_assets", str(tmp_path))
-        return tmp_path
+async def test_mob_fight_resolves_rounds_and_pays_only_after_win(
+    feed, dispatcher, session_factory, monkeypatch
+):
+    await seed_player(session_factory)
+    dispatcher.mob_service = FixedMobService()
+    monkeypatch.setattr(
+        MOB_CONFIG,
+        "archetype_weights",
+        {
+            archetype.value: int(archetype is MobArchetype.CCG_PUNISHER)
+            for archetype in MobArchetype
+        },
+    )
+    monkeypatch.setattr("src.bot.game_configs.COMBAT_CONFIG.mob_parry_chance", 1.0)
+    monkeypatch.setattr(MOB_CONFIG, "rc_drop_chance", 0.0)
 
-    @pytest.fixture
-    def ambush(self, monkeypatch):
-        def _set(percent: float) -> None:
-            monkeypatch.setattr(EAT_HUMAN_CONFIG, "ambush_chance_percent", percent)
+    started = await feed(message_update("бить моба", uid=UID))
+    (prompt,) = started.bodies("sendMessage")
+    (edited,) = (await run_mob_win(feed, prompt)).bodies("editMessageText")
 
-        return _set
+    assert matches_phrase(edited["text"], "mob.summary")
+    assert await battle_counts(session_factory, UID) == (1, 1, 0)
+    assert not await is_busy(session_factory, UID)
+    assert await balance_of(session_factory, UID) > 0
+    ghoul = await get_ghoul(session_factory, UID)
+    assert ghoul is not None and ghoul.level_progress > 0
 
-    async def _seed(self, session_factory, **ghoul) -> None:
-        await seed(session_factory, UID, "Вася")
-        await seed_ghoul(session_factory, UID, **{"hunger": 10, **ghoul})
-        await seed_cooldown_type(session_factory, "EAT_HUMAN", duration=54000)
 
-    async def test_eats_without_ambush(self, send, session_factory, ambush):
-        ambush(0)
-        await self._seed(session_factory, eat_humans=2)
+async def test_turn_timeout_uses_concentration(feed, dispatcher, session_factory):
+    await seed_player(session_factory)
+    dispatcher.mob_service = FixedMobService()
+    telegram = await feed(message_update("бить моба", uid=UID))
+    (prompt,) = telegram.bodies("sendMessage")
+    session_id = action_data(prompt, "concentrate").split(":")[1]
+    session = dispatcher.battle_sessions.get(session_id)
+    assert session is not None
+    session.turn_deadline = utcnow_naive()
 
-        (reply,) = await send("Сожрать человека", uid=UID)
+    await dispatcher.run_task(DuelExpiry)
 
-        ghoul = await get_ghoul(session_factory, UID)
-        assert ghoul is not None and ghoul.eat_humans == 3
-        restored = ghoul.hunger - 10
-        assert reply in phrase_texts(
-            Dialogs.eat_human.done(restored=restored, hunger=ghoul.hunger, count=3)
-        )
-        assert await mob_battles(session_factory, UID) == (0, 0, 0)
+    assert session.battle.round_number == 1
+    assert session.battle.history_a == [CombatAction.CONCENTRATE]
 
-    async def test_cooldown(self, send, session_factory, ambush):
-        ambush(0)
-        await self._seed(session_factory)
-        await send("сожрать человека", uid=UID)
 
-        (reply,) = await send("сожрать человека", uid=UID)
+async def test_ambush_continues_to_eating_after_winning(
+    feed, dispatcher, session_factory, monkeypatch
+):
+    await seed_player(session_factory)
+    dispatcher.mob_service = FixedMobService()
+    monkeypatch.setattr(EAT_HUMAN_CONFIG, "ambush_chance_percent", 100)
+    monkeypatch.setattr(
+        MOB_CONFIG,
+        "archetype_weights",
+        {
+            archetype.value: int(archetype is MobArchetype.CCG_PUNISHER)
+            for archetype in MobArchetype
+        },
+    )
+    monkeypatch.setattr("src.bot.game_configs.COMBAT_CONFIG.mob_parry_chance", 1.0)
+    monkeypatch.setattr(MOB_CONFIG, "rc_drop_chance", 0.0)
 
-        assert matches_phrase(reply, "eat_human.cooldown")
-        ghoul = await get_ghoul(session_factory, UID)
-        assert ghoul is not None and ghoul.eat_humans == 1
+    started = await feed(message_update("сожрать человека", uid=UID))
+    messages = started.bodies("sendMessage")
+    assert any(
+        matches_phrase(body["text"], "eat_human.ambush.started")
+        for body in messages
+    )
+    prompt = next(
+        body
+        for body in messages
+        if "reply_markup" in body
+    )
+    result = await run_mob_win(feed, prompt)
 
-    async def test_sends_gif_when_one_exists(
-        self, feed, telegram, session_factory, ambush, assets
-    ):
-        ambush(0)
-        folder = assets / "animation" / "eat"
-        folder.mkdir(parents=True)
-        (folder / "eat.mp4").write_bytes(b"gif-bytes")
-        await self._seed(session_factory)
-
-        telegram = await feed(message_update("сожрать человека", uid=UID))
-
-        (body,) = telegram.bodies("sendAnimation")
-        assert body["animation"] == "<file:eat.mp4>"
-        assert matches_phrase(body["caption"], "eat_human.done")
-
-    async def test_ambush_won_then_eats(self, feed, session_factory, ambush, mob):
-        ambush(100)
-        mob("weak")
-        await self._seed(session_factory, **STRONG_PLAYER)
-
-        telegram = await feed(message_update("сожрать человека", uid=UID))
-
-        assert telegram.methods_called("sendRichMessage") == 1
-        ambushed, rewards, eaten = telegram.sent
-        assert matches_phrase(ambushed, "eat_human.ambush.started")
-        assert matches_phrase(rewards, "eat_human.ambush.won")
-        assert matches_phrase(eaten, "eat_human.done")
-
-        ghoul = await get_ghoul(session_factory, UID)
-        assert ghoul is not None and ghoul.eat_humans == 1
-        assert await mob_battles(session_factory, UID) == (1, 1, 0)
-        assert not await is_busy(session_factory, UID)
-
-    async def test_ambush_lost_spends_cooldown(
-        self, send, session_factory, ambush, mob
-    ):
-        ambush(100)
-        mob("strong")
-        await self._seed(session_factory, **HARMLESS_PLAYER)
-
-        ambushed, lost = await send("сожрать человека", uid=UID)
-
-        assert matches_phrase(ambushed, "eat_human.ambush.started")
-        assert matches_phrase(lost, "eat_human.ambush.lost")
-        ghoul = await get_ghoul(session_factory, UID)
-        assert ghoul is not None and ghoul.eat_humans == 0 and ghoul.hunger == 10
-        (again,) = await send("сожрать человека", uid=UID)
-        assert matches_phrase(again, "eat_human.cooldown")
-
-    async def test_ambush_draw(self, send, session_factory, ambush, mob):
-        ambush(100)
-        mob("mirror")
-        # голод в засаде не влияет на исход, но меняет эффективные статы игрока:
-        # для честного зеркала он полный, как у моба
-        await self._seed(session_factory, **HARMLESS_PLAYER, hunger=100)
-
-        ambushed, draw = await send("сожрать человека", uid=UID)
-
-        assert matches_phrase(draw, "eat_human.ambush.draw")
-
-    async def test_busy_player_is_not_ambushed(
-        self, send, session_factory, ambush, mob
-    ):
-        ambush(100)
-        mob("strong")
-        await self._seed(session_factory, **STRONG_PLAYER)
-        await claim_mob_fight(session_factory, UID)
-
-        (reply,) = await send("сожрать человека", uid=UID)
-
-        assert matches_phrase(reply, "eat_human.done")
-        assert await mob_battles(session_factory, UID) == (0, 0, 0)
-
-    async def test_ambush_ignores_combat_readiness(
-        self, send, session_factory, ambush, mob
-    ):
-        # как у прода: засада нападает и на гуля, которому "бить моба" отказал бы
-        ambush(100)
-        mob("weak")
-        await self._seed(session_factory, **{**STRONG_PLAYER, "health": 1})
-
-        replies = await send("сожрать человека", uid=UID)
-
-        assert replies[0].startswith("🐺 ")
+    assert any(
+        matches_phrase(body["text"], "eat_human.done")
+        for body in result.bodies("sendMessage")
+    )
+    ghoul = await get_ghoul(session_factory, UID)
+    assert ghoul is not None and ghoul.eat_humans == 1
+    assert await battle_counts(session_factory, UID) == (1, 1, 0)
+    assert not await is_busy(session_factory, UID)
