@@ -20,8 +20,8 @@ class CombatPowerHandler(MessageHandler[AppContext[TextUserMessage]]):
         ghoul_service = ctx.ghoul_service
         engine = ctx.battle_engine
 
-        fighter = engine.ghoul_to_fighter(ghoul, name, ghoul_service)
-        stats = fighter.stats
+        snapshot = engine.snapshot_from_ghoul(ghoul, name, ghoul_service)
+        stats = engine.display_stats(snapshot)
         return ctx.text(
             Dialogs.combat_power.full(
                 name=name,
@@ -81,12 +81,15 @@ class CombatPowerShortHandler(MessageHandler[AppContext[TextUserMessage]]):
             await ctx.say(Dialogs.ghoul.dead_profile(name=name))
             return
 
-        fighter = ctx.battle_engine.ghoul_to_fighter(ghoul, name, ctx.ghoul_service)
+        snapshot = ctx.battle_engine.snapshot_from_ghoul(
+            ghoul, name, ctx.ghoul_service
+        )
+        stats = ctx.battle_engine.display_stats(snapshot)
         await ctx.say(
             Dialogs.combat_power.short(
                 vacuum_power=ctx.ghoul_service.calculate_power(ghoul),
                 effective_power=round(
-                    ctx.battle_engine.effective_power_of(fighter.stats), 1
+                    ctx.battle_engine.effective_power_of(stats), 1
                 ),
             )
         )

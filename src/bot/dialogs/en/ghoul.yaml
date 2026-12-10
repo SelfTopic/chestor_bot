@@ -355,46 +355,54 @@ combat_power:
     Your combat power in a fight: {effective_power}
 fight:
   title: ⚔️ Fight
-  versus: VS
-  rank: '{rank}-rank ghoul {name}'
-  rounds_title: 📜 Fight log ({count} round(s))
-  draw: 🤝 Draw.
-  winner: '🏆 Winner: {name}'
-  defeated: '{name}: defeated.'
-  lost_on_rounds: '{name}: lost on rounds.'
-  final_hp: '❤️ {name}: {hp} HP'
+  choose_action: Choose an action.
+  waiting: Your move is locked in. Waiting for your opponent.
+  stale: This fight has already ended.
+  not_your_button: This button isn't for you.
+  already_chosen: You have already chosen an action this round.
+  unavailable: Not enough hunger for this move, or parry is locked.
+  broken: '💥 {name}: posture is broken.'
+  wounded: '🩸 {name}: wounded; speed and dexterity are reduced.'
+  hunger_frenzy: '🍖 {name}: hunger frenzy — incoming damage is higher.'
+  status: '❤️ {name}: {hp}/{max_hp} | 🧱 {posture} | 🍖 {hunger}%'
+  screen: |-
+    ⚔️ Round {round}
+
+    {state_a}
+    {state_b}
+
+    {round_log}
+    {intent}
+
+    {prompt}
+  actions:
+    quick_strike: 'Quick strike · {cost} 🍖'
+    parry: 'Parry · {cost} 🍖'
+    crushing_blow: 'Crushing blow · {cost} 🍖'
+    concentrate: 'Concentrate · {cost} 🍖'
+  action_names:
+    quick_strike: Quick strike
+    parry: Parry
+    crushing_blow: Crushing blow
+    concentrate: Concentrate
+  intent:
+    none: ' '
+    mob: '⚠️ The mob is preparing: {action}.'
+  result:
+    draw: '🤝 The fight ended in a draw.'
+    winner: '🏆 Winner: {name}.'
   log:
     round: ──── Round {number} ────
-    miss: '{icon} {name} misses'
-    fast_miss: '{icon} {name} doesn''t manage another hit'
-    blocked: '{icon} {name} can''t break the defense'
-    hit: '{icon} {name} hits for {damage} damage'
-    fast_hit: '{icon} {name} lands another hit for {damage} damage'
-    regen: 💊 {name} regenerates +{healed} HP
-    regen_nothing: 💊 {name} regenerates, but barely recovers any HP
-    hp: '❤️ {name}: {chain}'
-    hp_defeated: '💀 {name}: {chain}, defeated'
-    hp_unchanged: '{hp} HP (no change)'
-    hp_damage: '{hp} (-{damage} damage)'
-    hp_blocked: '{hp} (blocked)'
-    hp_regen: '{hp} (+{healed} regeneration)'
-    hp_weak_regen: '{hp} (barely helped)'
+    empty: The round hasn't started yet.
+    actions: '{name_a}: {action_a} · {name_b}: {action_b}'
+    impact: |-
+      HP damage: {hp_a} / {hp_b}
+      Posture damage: {posture_a} / {posture_b}
+      Regeneration: +{healed_a} / +{healed_b} HP
   not_ready:
     - '🩸 You''re barely alive: {health} HP, and a fight needs at least {threshold}. Rest up.'
     - '🩸 With {health} HP you only belong in a coffin. A fight needs {threshold}: regenerate.'
     - '🩸 The wind will blow you away: {health} HP out of the {threshold} needed. Go eat and heal, weakling.'
-  summary: |-
-    ⚔️ Fight
-
-    {rank_line_a}
-    VS
-    {rank_line_b}
-
-    {winner_line}
-    {loser_line}
-    {hp_line_a}
-    {hp_line_b}
-    📜 Rounds: {rounds}
 notify:
   death_cause:
     starvation: died of hunger
@@ -574,8 +582,6 @@ duel:
   buttons:
     consent_initiator: ✅ I confirm the challenge (initiator)
     consent_target: ⚔️ I accept the fight
-    serious: ⚔️ For real
-    handicap: 🤝 Give a handicap
     rob: 💰 Rob
     release: 🕊️ Let go
     eat: 🍖 Eat
@@ -584,15 +590,9 @@ duel:
     accepted: Accepted, waiting for the other fighter.
     one_confirmed: ✅ One fighter confirmed, waiting for the other.
     both_confirmed: Both confirmed!
-    waiting_favored: ⚔️ Both agreed! Waiting for the stronger side to decide.
     timeout:
       - '⌛ Time to agree is up: the duel is cancelled.'
       - '⌛ Somebody chickened out. The duel is cancelled.'
-  fora:
-    question:
-      - 'You''re much stronger than your opponent. Fight for real or give a handicap?'
-      - 'You''re way stronger. Crush them for real or give this weakling a handicap?'
-    starting: Decision made, the fight begins.
   outcome:
     robbed:
       - '💰 {winner} robbed {loser} and took {amount} CheSton!'

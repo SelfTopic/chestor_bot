@@ -1,19 +1,12 @@
-from .actions import (
-    AttackAction,
-    DefenseAction,
-    FastAttackAction,
-    IdleAction,
-    RegenAction,
-    RoundAction,
-    RoundActionType,
-)
-from .battle import Battle, BattleResult
+from .actions import CombatAction
+from .ai import MobArchetype, choose_mob_action, counter_action
+from .battle import Battle
 from .errors import InvalidBattleStatsError
 from .fighter import (
     KAGUNE_TYPE_MULTIPLIERS,
     KAGUNE_TYPE_PRIORITY_STAT,
+    CombatState,
     EffectiveStats,
-    Fighter,
     FighterSnapshot,
     StatBreakdown,
     compute_effective_stats,
@@ -21,57 +14,32 @@ from .fighter import (
     resolve_kagune_multiplier,
     validate_snapshot,
 )
-from .formulas import (
-    AttackType,
-    attack_type_chance,
-    compress_stat_advantage,
-    dodge_chance,
-    extra_hit_percent,
-    kagune_gate_chance,
-    raw_damage,
-    raw_fast_attack_damage,
-    regen_proc_chance,
-    resolve_block_percent,
-    resolve_extra_hit_counts,
-    resolve_hit_chain,
-)
-from .hit import HitResult, resolve_hit
+from .formulas import advantage, hp_damage, posture_damage, round_healing
 from .round import RoundResult
+from .state import action_hunger_cost, can_choose_action
 
 __all__ = [
-    "AttackAction",
-    "DefenseAction",
-    "FastAttackAction",
-    "IdleAction",
-    "RegenAction",
-    "RoundAction",
-    "RoundActionType",
+    "CombatAction",
+    "MobArchetype",
+    "choose_mob_action",
+    "counter_action",
     "Battle",
-    "BattleResult",
     "InvalidBattleStatsError",
+    "CombatState",
+    "FighterSnapshot",
     "KAGUNE_TYPE_MULTIPLIERS",
     "KAGUNE_TYPE_PRIORITY_STAT",
+    "resolve_kagune_multiplier",
     "EffectiveStats",
-    "Fighter",
-    "FighterSnapshot",
     "StatBreakdown",
     "compute_effective_stats",
     "compute_stat_breakdown",
-    "resolve_kagune_multiplier",
     "validate_snapshot",
-    "AttackType",
-    "attack_type_chance",
-    "compress_stat_advantage",
-    "dodge_chance",
-    "extra_hit_percent",
-    "kagune_gate_chance",
-    "raw_damage",
-    "raw_fast_attack_damage",
-    "regen_proc_chance",
-    "resolve_block_percent",
-    "resolve_extra_hit_counts",
-    "resolve_hit_chain",
-    "HitResult",
-    "resolve_hit",
+    "advantage",
+    "hp_damage",
+    "posture_damage",
+    "round_healing",
     "RoundResult",
+    "action_hunger_cost",
+    "can_choose_action",
 ]

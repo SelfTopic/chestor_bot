@@ -296,42 +296,87 @@ LEVEL_UP_CONFIG = LevelUpConfig()
 
 @dataclass
 class BattleConfig:
-    max_rounds: int = 30
-
-    physical_block_min: float = 45.0
-    physical_block_max: float = 75.0
-
-    modest_block_min: float = 10.0
-    modest_block_max: float = 20.0
-
-    kagune_gate_base_percent: float = 50.0
-
-    physical_attack_decay_percent: float = 10.0
-
-    damage_variance_min: float = 0.9
-    damage_variance_max: float = 1.1
-
-    fast_attack_damage_variance_min: float = 0.5
-    fast_attack_damage_variance_max: float = 0.8
-
-    critical_health_percent: float = 20.0
-    regen_heal_variance_min: float = 0.9
-    regen_heal_variance_max: float = 1.1
-
-    mutual_ko_winner_hp: float = 1.0
-
+    max_rounds: int = 12
     min_health_to_fight: int = 5
-
-    stat_sensitivity_exponent: float = 0.03
 
 
 BATTLE_CONFIG = BattleConfig()
 
 
 @dataclass
+class CombatConfig:
+    max_hunger: int = 100
+    hunger_frenzy_threshold: int = 15
+    hunger_frenzy_damage_multiplier: float = 1.25
+    action_costs: dict[str, int] = field(
+        default_factory=lambda: {
+            "quick_strike": 12,
+            "parry": 20,
+            "crushing_blow": 38,
+            "concentrate": 0,
+        }
+    )
+    ukaku_action_cost: int = 3
+    bikaku_action_discount: int = 2
+    hp_damage_share: float = 0.74
+    guarded_hp_multiplier: float = 0.25
+    broken_hp_multiplier: float = 1.5
+    posture_damage: float = 35
+    reflected_posture_damage: float = 45
+    crushing_parry_posture_damage: float = 60
+    concentration_hunger: int = 20
+    concentration_posture: int = 25
+    regeneration_threshold: int = 20
+    regeneration_hunger_cost: int = 8
+    regeneration_health_share: float = 0.01
+    wounded_health_share: float = 0.15
+    wounded_speed_multiplier: float = 0.7
+    wounded_dexterity_multiplier: float = 0.7
+    koukaku_speed_multiplier: float = 0.85
+    koukaku_parry_multiplier: float = 1.25
+    ukaku_quick_strike_multiplier: float = 1.2
+    rinkaku_crushing_blow_multiplier: float = 1.2
+    rinkaku_posture_damage_multiplier: float = 1.15
+    rinkaku_healing_multiplier: float = 1.15
+    attack_multiplier_vs_concentrate: float = 1.25
+    quick_strike_bonus_posture: float = 25
+    kakuja_kagune_multiplier: float = 1.35
+    standard_posture: float = 100
+    broken_posture: float = 60
+    minimum_advantage: float = 0.5
+    maximum_advantage: float = 2.0
+    action_timeout_seconds: int = 30
+    mob_parry_chance: float = 0.45
+    hunter_opening_rounds: int = 2
+    hunter_loses_tempo_round: int = 3
+    hunter_posture_multiplier: float = 1.3
+
+
+COMBAT_CONFIG = CombatConfig()
+
+
+@dataclass
 class MobConfig:
-    stat_multiplier_min: float = 0.5
-    stat_multiplier_max: float = 2.0
+    superiority_min: float = 1.11
+    superiority_max: float = 1.25
+    attack_power_multiplier: float = 0.64
+    archetype_weights: dict[str, int] = field(
+        default_factory=lambda: {
+            "ccg_punisher": 30,
+            "ukaku_hunter": 30,
+            "rinkaku_berserker": 25,
+            "tactician": 15,
+        }
+    )
+    archetype_stat_factors: dict[str, tuple[float, float, float, float]] = field(
+        default_factory=lambda: {
+            "ccg_punisher": (1.45, 1.15, 0.85, 0.70),
+            "ukaku_hunter": (0.85, 1.20, 1.30, 1.45),
+            "rinkaku_berserker": (1.10, 1.40, 0.90, 1.10),
+            "tactician": (1.15, 1.10, 1.25, 1.15),
+        }
+    )
+    ccg_posture: int = 120
 
     level_progress_divisor: float = 1.0
 
@@ -359,9 +404,6 @@ MOB_CONFIG = MobConfig()
 @dataclass
 class DuelConfig:
     invite_timeout_seconds: int = 60
-
-    serious_or_handicap_timeout_seconds: int = 30
-    power_ratio_threshold: float = 2.0
 
     winner_choice_timeout_seconds: int = 60
 

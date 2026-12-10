@@ -366,46 +366,54 @@ combat_power:
     Твоя боевая мощь в бою: {effective_power}
 fight:
   title: ⚔️ Бой
-  versus: VS
-  rank: Гуль {rank} ранга {name}
-  rounds_title: 📜 Ход поединка ({count} раунд(ов))
-  draw: 🤝 Ничья.
-  winner: '🏆 Победитель: {name}'
-  defeated: '{name}: повержен.'
-  lost_on_rounds: '{name}: проиграл по итогам раундов.'
-  final_hp: '❤️ {name}: {hp} HP'
+  choose_action: Выбери действие.
+  waiting: Ход принят. Ждём решения соперника.
+  stale: Этот бой уже завершён.
+  not_your_button: Эта кнопка не для тебя.
+  already_chosen: Ты уже выбрал действие в этом раунде.
+  unavailable: Не хватает голода для этого действия или парирование заблокировано.
+  broken: '💥 {name}: стойка сломлена.'
+  wounded: '🩸 {name}: ранен, скорость и ловкость снижены.'
+  hunger_frenzy: '🍖 {name}: голодное безумие — входящий урон выше.'
+  status: '❤️ {name}: {hp}/{max_hp} | 🧱 {posture} | 🍖 {hunger}%'
+  screen: |-
+    ⚔️ Раунд {round}
+
+    {state_a}
+    {state_b}
+
+    {round_log}
+    {intent}
+
+    {prompt}
+  actions:
+    quick_strike: 'Быстрый выпад · {cost} 🍖'
+    parry: 'Парирование · {cost} 🍖'
+    crushing_blow: 'Сокрушительный удар · {cost} 🍖'
+    concentrate: 'Концентрация · {cost} 🍖'
+  action_names:
+    quick_strike: Быстрый выпад
+    parry: Парирование
+    crushing_blow: Сокрушительный удар
+    concentrate: Концентрация
+  intent:
+    none: ' '
+    mob: '⚠️ Моб готовит действие: {action}.'
+  result:
+    draw: '🤝 Бой завершился ничьей.'
+    winner: '🏆 Победитель: {name}.'
   log:
     round: ──── Раунд {number} ────
-    miss: '{icon} {name} промахивается'
-    fast_miss: '{icon} {name} не успевает ударить ещё раз'
-    blocked: '{icon} {name} не пробивает защиту'
-    hit: '{icon} {name} наносит удар — {damage} урона'
-    fast_hit: '{icon} {name} успевает ударить ещё раз — {damage} урона'
-    regen: 💊 {name} регенерирует — +{healed} HP
-    regen_nothing: 💊 {name} регенерирует, но почти не восстанавливает HP
-    hp: '❤️ {name}: {chain}'
-    hp_defeated: '💀 {name}: {chain} — повержен'
-    hp_unchanged: '{hp} HP (без изменений)'
-    hp_damage: '{hp} (-{damage} урон)'
-    hp_blocked: '{hp} (не пробил)'
-    hp_regen: '{hp} (+{healed} регенерация)'
-    hp_weak_regen: '{hp} (почти не помогла)'
+    empty: Раунд ещё не начался.
+    actions: '{name_a}: {action_a} · {name_b}: {action_b}'
+    impact: |-
+      Урон HP: {hp_a} / {hp_b}
+      Урон стойкости: {posture_a} / {posture_b}
+      Регенерация: +{healed_a} / +{healed_b} HP
   not_ready:
     - '🩸 Ты еле живой: {health} HP, а для боя нужно хотя бы {threshold}. Отлежись.'
     - '🩸 С {health} HP только в гроб. Для боя нужно {threshold} — регенерируй.'
     - '🩸 Тебя ветром сдует: {health} HP из нужных {threshold}. Иди жри и лечись, доходяга.'
-  summary: |-
-    ⚔️ Бой
-
-    {rank_line_a}
-    VS
-    {rank_line_b}
-
-    {winner_line}
-    {loser_line}
-    {hp_line_a}
-    {hp_line_b}
-    📜 Раундов: {rounds}
 notify:
   death_cause:
     starvation: умер от голода
@@ -585,8 +593,6 @@ duel:
   buttons:
     consent_initiator: ✅ Подтверждаю вызов (инициатор)
     consent_target: ⚔️ Принимаю бой
-    serious: ⚔️ Всерьёз
-    handicap: 🤝 Дать фору
     rob: 💰 Ограбить
     release: 🕊️ Отпустить
     eat: 🍖 Съесть
@@ -595,15 +601,9 @@ duel:
     accepted: Принято, ждём второго участника.
     one_confirmed: ✅ Один из участников подтвердил, ждём второго.
     both_confirmed: Оба подтвердили!
-    waiting_favored: ⚔️ Оба согласились! Ждём решения сильнейшей стороны.
     timeout:
       - '⌛ Время на согласие вышло — дуэль отменена.'
       - '⌛ Кто-то зассал. Дуэль отменена.'
-  fora:
-    question:
-      - 'Ты значительно сильнее соперника. Драться всерьёз или дать фору?'
-      - 'Ты намного сильнее. Размазать всерьёз или дать фору этому задохлику?'
-    starting: Решение принято, бой начинается.
   outcome:
     robbed:
       - '💰 {winner} ограбил {loser} и забрал {amount} CheSton''s!'

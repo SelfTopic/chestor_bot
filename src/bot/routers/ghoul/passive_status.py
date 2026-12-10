@@ -70,8 +70,10 @@ class HungerStatusHandler(MessageHandler[AppContext[TextUserMessage]]):
             )
 
         name = await ctx.name(ctx.message.user.id, full_name(ctx.message.user))
-        fighter = ctx.battle_engine.ghoul_to_fighter(ghoul, name, ctx.ghoul_service)
-        stats = fighter.stats
+        snapshot = ctx.battle_engine.snapshot_from_ghoul(
+            ghoul, name, ctx.ghoul_service
+        )
+        stats = ctx.battle_engine.display_stats(snapshot)
 
         await ctx.say(
             Dialogs.status.hunger(

@@ -973,17 +973,11 @@ class _DuelButtonsDialogs:
     def eat(self) -> Line:
         return Line("duel.buttons.eat", {})
 
-    def handicap(self) -> Line:
-        return Line("duel.buttons.handicap", {})
-
     def release(self) -> Line:
         return Line("duel.buttons.release", {})
 
     def rob(self) -> Line:
         return Line("duel.buttons.rob", {})
-
-    def serious(self) -> Line:
-        return Line("duel.buttons.serious", {})
 
 
 class _DuelConsentDialogs:
@@ -1001,17 +995,6 @@ class _DuelConsentDialogs:
 
     def timeout(self) -> Line:
         return Line("duel.consent.timeout", {})
-
-    def waiting_favored(self) -> Line:
-        return Line("duel.consent.waiting_favored", {})
-
-
-class _DuelForaDialogs:
-    def question(self) -> Line:
-        return Line("duel.fora.question", {})
-
-    def starting(self) -> Line:
-        return Line("duel.fora.starting", {})
 
 
 class _DuelOutcomeDialogs:
@@ -1115,7 +1098,6 @@ class _DuelRefusalsDialogs:
 class _DuelDialogs:
     buttons = _DuelButtonsDialogs()
     consent = _DuelConsentDialogs()
-    fora = _DuelForaDialogs()
     outcome = _DuelOutcomeDialogs()
     refusals = _DuelRefusalsDialogs()
 
@@ -1378,116 +1360,179 @@ class _FamilyDialogs:
         return Line("family.view", {"balance": balance, "rows": rows, "title": title})
 
 
-class _FightLogDialogs:
-    def blocked(self, *, icon: object, name: object) -> Line:
-        return Line("fight.log.blocked", {"icon": icon, "name": name})
+class _FightActionNamesDialogs:
+    def concentrate(self) -> Line:
+        return Line("fight.action_names.concentrate", {})
 
-    def fast_hit(self, *, damage: object, icon: object, name: object) -> Line:
+    def crushing_blow(self) -> Line:
+        return Line("fight.action_names.crushing_blow", {})
+
+    def parry(self) -> Line:
+        return Line("fight.action_names.parry", {})
+
+    def quick_strike(self) -> Line:
+        return Line("fight.action_names.quick_strike", {})
+
+
+class _FightActionsDialogs:
+    def concentrate(self, *, cost: object) -> Line:
+        return Line("fight.actions.concentrate", {"cost": cost})
+
+    def crushing_blow(self, *, cost: object) -> Line:
+        return Line("fight.actions.crushing_blow", {"cost": cost})
+
+    def parry(self, *, cost: object) -> Line:
+        return Line("fight.actions.parry", {"cost": cost})
+
+    def quick_strike(self, *, cost: object) -> Line:
+        return Line("fight.actions.quick_strike", {"cost": cost})
+
+
+class _FightIntentDialogs:
+    def mob(self, *, action: object) -> Line:
+        return Line("fight.intent.mob", {"action": action})
+
+    def none(self) -> Line:
+        return Line("fight.intent.none", {})
+
+
+class _FightLogDialogs:
+    def actions(
+        self,
+        *,
+        action_a: object,
+        action_b: object,
+        name_a: object,
+        name_b: object,
+    ) -> Line:
         return Line(
-            "fight.log.fast_hit",
+            "fight.log.actions",
             {
-                "damage": damage,
-                "icon": icon,
-                "name": name,
+                "action_a": action_a,
+                "action_b": action_b,
+                "name_a": name_a,
+                "name_b": name_b,
             },
         )
 
-    def fast_miss(self, *, icon: object, name: object) -> Line:
-        return Line("fight.log.fast_miss", {"icon": icon, "name": name})
+    def empty(self) -> Line:
+        return Line("fight.log.empty", {})
 
-    def hit(self, *, damage: object, icon: object, name: object) -> Line:
-        return Line("fight.log.hit", {"damage": damage, "icon": icon, "name": name})
-
-    def hp(self, *, chain: object, name: object) -> Line:
-        return Line("fight.log.hp", {"chain": chain, "name": name})
-
-    def hp_blocked(self, *, hp: object) -> Line:
-        return Line("fight.log.hp_blocked", {"hp": hp})
-
-    def hp_damage(self, *, damage: object, hp: object) -> Line:
-        return Line("fight.log.hp_damage", {"damage": damage, "hp": hp})
-
-    def hp_defeated(self, *, chain: object, name: object) -> Line:
-        return Line("fight.log.hp_defeated", {"chain": chain, "name": name})
-
-    def hp_regen(self, *, healed: object, hp: object) -> Line:
-        return Line("fight.log.hp_regen", {"healed": healed, "hp": hp})
-
-    def hp_unchanged(self, *, hp: object) -> Line:
-        return Line("fight.log.hp_unchanged", {"hp": hp})
-
-    def hp_weak_regen(self, *, hp: object) -> Line:
-        return Line("fight.log.hp_weak_regen", {"hp": hp})
-
-    def miss(self, *, icon: object, name: object) -> Line:
-        return Line("fight.log.miss", {"icon": icon, "name": name})
-
-    def regen(self, *, healed: object, name: object) -> Line:
-        return Line("fight.log.regen", {"healed": healed, "name": name})
-
-    def regen_nothing(self, *, name: object) -> Line:
-        return Line("fight.log.regen_nothing", {"name": name})
+    def impact(
+        self,
+        *,
+        healed_a: object,
+        healed_b: object,
+        hp_a: object,
+        hp_b: object,
+        posture_a: object,
+        posture_b: object,
+    ) -> Line:
+        return Line(
+            "fight.log.impact",
+            {
+                "healed_a": healed_a,
+                "healed_b": healed_b,
+                "hp_a": hp_a,
+                "hp_b": hp_b,
+                "posture_a": posture_a,
+                "posture_b": posture_b,
+            },
+        )
 
     def round(self, *, number: object) -> Line:
         return Line("fight.log.round", {"number": number})
 
 
-class _FightDialogs:
-    log = _FightLogDialogs()
-
-    def defeated(self, *, name: object) -> Line:
-        return Line("fight.defeated", {"name": name})
-
+class _FightResultDialogs:
     def draw(self) -> Line:
-        return Line("fight.draw", {})
+        return Line("fight.result.draw", {})
 
-    def final_hp(self, *, hp: object, name: object) -> Line:
-        return Line("fight.final_hp", {"hp": hp, "name": name})
+    def winner(self, *, name: object) -> Line:
+        return Line("fight.result.winner", {"name": name})
 
-    def lost_on_rounds(self, *, name: object) -> Line:
-        return Line("fight.lost_on_rounds", {"name": name})
+
+class _FightDialogs:
+    action_names = _FightActionNamesDialogs()
+    actions = _FightActionsDialogs()
+    intent = _FightIntentDialogs()
+    log = _FightLogDialogs()
+    result = _FightResultDialogs()
+
+    def already_chosen(self) -> Line:
+        return Line("fight.already_chosen", {})
+
+    def broken(self, *, name: object) -> Line:
+        return Line("fight.broken", {"name": name})
+
+    def choose_action(self) -> Line:
+        return Line("fight.choose_action", {})
+
+    def hunger_frenzy(self, *, name: object) -> Line:
+        return Line("fight.hunger_frenzy", {"name": name})
 
     def not_ready(self, *, health: object, threshold: object) -> Line:
         return Line("fight.not_ready", {"health": health, "threshold": threshold})
 
-    def rank(self, *, name: object, rank: object) -> Line:
-        return Line("fight.rank", {"name": name, "rank": rank})
+    def not_your_button(self) -> Line:
+        return Line("fight.not_your_button", {})
 
-    def rounds_title(self, *, count: object) -> Line:
-        return Line("fight.rounds_title", {"count": count})
-
-    def summary(
+    def screen(
         self,
         *,
-        hp_line_a: object,
-        hp_line_b: object,
-        loser_line: object,
-        rank_line_a: object,
-        rank_line_b: object,
-        rounds: object,
-        winner_line: object,
+        intent: object,
+        prompt: object,
+        round: object,
+        round_log: object,
+        state_a: object,
+        state_b: object,
     ) -> Line:
         return Line(
-            "fight.summary",
+            "fight.screen",
             {
-                "hp_line_a": hp_line_a,
-                "hp_line_b": hp_line_b,
-                "loser_line": loser_line,
-                "rank_line_a": rank_line_a,
-                "rank_line_b": rank_line_b,
-                "rounds": rounds,
-                "winner_line": winner_line,
+                "intent": intent,
+                "prompt": prompt,
+                "round": round,
+                "round_log": round_log,
+                "state_a": state_a,
+                "state_b": state_b,
+            },
+        )
+
+    def stale(self) -> Line:
+        return Line("fight.stale", {})
+
+    def status(
+        self,
+        *,
+        hp: object,
+        hunger: object,
+        max_hp: object,
+        name: object,
+        posture: object,
+    ) -> Line:
+        return Line(
+            "fight.status",
+            {
+                "hp": hp,
+                "hunger": hunger,
+                "max_hp": max_hp,
+                "name": name,
+                "posture": posture,
             },
         )
 
     def title(self) -> Line:
         return Line("fight.title", {})
 
-    def versus(self) -> Line:
-        return Line("fight.versus", {})
+    def unavailable(self) -> Line:
+        return Line("fight.unavailable", {})
 
-    def winner(self, *, name: object) -> Line:
-        return Line("fight.winner", {"name": name})
+    def waiting(self) -> Line:
+        return Line("fight.waiting", {})
+
+    def wounded(self, *, name: object) -> Line:
+        return Line("fight.wounded", {"name": name})
 
 
 class _FunCalculatorDialogs:
@@ -5192,18 +5237,13 @@ PLACEHOLDERS: dict[str, frozenset[str]] = {
     "duel.buttons.consent_initiator": frozenset(),
     "duel.buttons.consent_target": frozenset(),
     "duel.buttons.eat": frozenset(),
-    "duel.buttons.handicap": frozenset(),
     "duel.buttons.release": frozenset(),
     "duel.buttons.rob": frozenset(),
-    "duel.buttons.serious": frozenset(),
     "duel.consent.accepted": frozenset(),
     "duel.consent.both_confirmed": frozenset(),
     "duel.consent.one_confirmed": frozenset(),
     "duel.consent.stale": frozenset(),
     "duel.consent.timeout": frozenset(),
-    "duel.consent.waiting_favored": frozenset(),
-    "duel.fora.question": frozenset(),
-    "duel.fora.starting": frozenset(),
     "duel.invite": frozenset({"initiator", "target"}),
     "duel.not_your_button": frozenset(),
     "duel.outcome.eaten": frozenset({"loser", "rc", "winner"}),
@@ -5282,42 +5322,53 @@ PLACEHOLDERS: dict[str, frozenset[str]] = {
     "family.title_named": frozenset({"name"}),
     "family.top_name": frozenset({"members"}),
     "family.view": frozenset({"balance", "rows", "title"}),
-    "fight.defeated": frozenset({"name"}),
-    "fight.draw": frozenset(),
-    "fight.final_hp": frozenset({"hp", "name"}),
-    "fight.log.blocked": frozenset({"icon", "name"}),
-    "fight.log.fast_hit": frozenset({"damage", "icon", "name"}),
-    "fight.log.fast_miss": frozenset({"icon", "name"}),
-    "fight.log.hit": frozenset({"damage", "icon", "name"}),
-    "fight.log.hp": frozenset({"chain", "name"}),
-    "fight.log.hp_blocked": frozenset({"hp"}),
-    "fight.log.hp_damage": frozenset({"damage", "hp"}),
-    "fight.log.hp_defeated": frozenset({"chain", "name"}),
-    "fight.log.hp_regen": frozenset({"healed", "hp"}),
-    "fight.log.hp_unchanged": frozenset({"hp"}),
-    "fight.log.hp_weak_regen": frozenset({"hp"}),
-    "fight.log.miss": frozenset({"icon", "name"}),
-    "fight.log.regen": frozenset({"healed", "name"}),
-    "fight.log.regen_nothing": frozenset({"name"}),
-    "fight.log.round": frozenset({"number"}),
-    "fight.lost_on_rounds": frozenset({"name"}),
-    "fight.not_ready": frozenset({"health", "threshold"}),
-    "fight.rank": frozenset({"name", "rank"}),
-    "fight.rounds_title": frozenset({"count"}),
-    "fight.summary": frozenset(
+    "fight.action_names.concentrate": frozenset(),
+    "fight.action_names.crushing_blow": frozenset(),
+    "fight.action_names.parry": frozenset(),
+    "fight.action_names.quick_strike": frozenset(),
+    "fight.actions.concentrate": frozenset({"cost"}),
+    "fight.actions.crushing_blow": frozenset({"cost"}),
+    "fight.actions.parry": frozenset({"cost"}),
+    "fight.actions.quick_strike": frozenset({"cost"}),
+    "fight.already_chosen": frozenset(),
+    "fight.broken": frozenset({"name"}),
+    "fight.choose_action": frozenset(),
+    "fight.hunger_frenzy": frozenset({"name"}),
+    "fight.intent.mob": frozenset({"action"}),
+    "fight.intent.none": frozenset(),
+    "fight.log.actions": frozenset({"action_a", "action_b", "name_a", "name_b"}),
+    "fight.log.empty": frozenset(),
+    "fight.log.impact": frozenset(
         {
-            "hp_line_a",
-            "hp_line_b",
-            "loser_line",
-            "rank_line_a",
-            "rank_line_b",
-            "rounds",
-            "winner_line",
+            "healed_a",
+            "healed_b",
+            "hp_a",
+            "hp_b",
+            "posture_a",
+            "posture_b",
         }
     ),
+    "fight.log.round": frozenset({"number"}),
+    "fight.not_ready": frozenset({"health", "threshold"}),
+    "fight.not_your_button": frozenset(),
+    "fight.result.draw": frozenset(),
+    "fight.result.winner": frozenset({"name"}),
+    "fight.screen": frozenset(
+        {
+            "intent",
+            "prompt",
+            "round",
+            "round_log",
+            "state_a",
+            "state_b",
+        }
+    ),
+    "fight.stale": frozenset(),
+    "fight.status": frozenset({"hp", "hunger", "max_hp", "name", "posture"}),
     "fight.title": frozenset(),
-    "fight.versus": frozenset(),
-    "fight.winner": frozenset({"name"}),
+    "fight.unavailable": frozenset(),
+    "fight.waiting": frozenset(),
+    "fight.wounded": frozenset({"name"}),
     "fun.calculator.division_by_zero": frozenset(),
     "fun.calculator.too_big": frozenset(),
     "fun.edits.empty": frozenset(),

@@ -1,9 +1,4 @@
-"""routers/ghoul/duel: приглашение (ответом и по @username/id), согласие,
-"всерьёз/фора", бой, выбор победителя и таймауты DuelTicker.
-
-Исход боя без случайности: у B нулевая сила, он не может ранить A, а мощь у обоих
-одинаковая (перевес 1 < порога 2, шаг "фора" пропускается). Для шага "фора" A
-вдвое мощнее B."""
+"""Пошаговые дуэли: приглашение, согласие, действия, исход и таймауты."""
 
 import json
 from datetime import timedelta
@@ -31,7 +26,6 @@ from .conftest import (
     only_text,
     owner_dict,
     phrase_texts,
-    rich_texts,
 )
 from .test_common_routers import seed
 from .test_ghoul_battles import is_busy
@@ -47,12 +41,6 @@ WINNER: dict[str, Any] = dict(
 HARMLESS: dict[str, Any] = dict(
     strength=0, dexterity=101, speed=10, health=100, max_health=100, regeneration=10
 )
-# Вдвое мощнее HARMLESS: выбор "всерьёз/фора" достаётся A.
-FAVORED: dict[str, Any] = dict(
-    strength=300, dexterity=50, speed=50, health=100, max_health=100
-)
-
-
 async def seed_duelist(
     session_factory, uid: int, name: str, private: bool = True, **ghoul: Any
 ) -> None:
@@ -93,8 +81,44 @@ def press(duel_id: int, action: str, expected: int, uid: int | None = None) -> d
     return update
 
 
-def rich_text(body: dict) -> str:
-    return json.dumps(body["rich_message"], ensure_ascii=False)
+def action_data(body: dict, action: str) -> str:
+    markup = body["reply_markup"]
+    if isinstance(markup, str):
+        markup = json.loads(markup)
+    for row in markup["inline_keyboard"]:
+        for button in row:
+            data = button["callback_data"]
+            if data.split(":")[2] == action:
+                return data
+    raise AssertionError(f"no {action} action in {markup}")
+
+
+def battle_press(body: dict, action: str, uid: int) -> dict:
+    update = callback_update(action_data(body, action), uid=uid)
+    update["callback_query"]["from"]["first_name"] = NAMES[uid]
+    return update
+
+
+async def finish_duel(feed, session_factory, dispatcher, duel_id: int) -> None:
+    start = await feed(press(duel_id, "consent_target", B))
+    assert start.bodies("answerCallbackQuery")
+    started = await feed(press(duel_id, "consent_initiator", A))
+    prompts = started.bodies("sendMessage")
+    prompt_a = next(body for body in prompts if body["chat_id"] == A and "reply_markup" in body)
+    prompt_b = next(body for body in prompts if body["chat_id"] == B and "reply_markup" in body)
+    for action_a, action_b in (
+        ("quick_strike", "concentrate"),
+        ("quick_strike", "concentrate"),
+        ("quick_strike", "concentrate"),
+        ("quick_strike", "concentrate"),
+        ("concentrate", "concentrate"),
+        ("quick_strike", "concentrate"),
+        ("quick_strike", "concentrate"),
+    ):
+        await feed(battle_press(prompt_a, action_a, A))
+        await feed(battle_press(prompt_b, action_b, B))
+    assert dispatcher.battle_sessions.active_sessions() == ()
+    assert (await get_duel(session_factory, duel_id)).stage == "awaiting_winner_choice"
 
 
 @pytest.fixture(autouse=True)
@@ -332,18 +356,12 @@ class TestConsent:
         assert telegram.bodies("deleteMessage") == [
             {"chat_id": GROUP, "message_id": 100}
         ]
-        (rich,) = telegram.bodies("sendRichMessage")
-        assert rich["chat_id"] == GROUP
-        assert any(matches_phrase(text, "fight.winner") for text in rich_texts(rich))
-        assert "Вася" in rich_text(rich)
-        assert button_data(rich, only_text(Dialogs.duel.buttons.release())) == f"duel:{duel_id}:outcome_release:{A}"
+        prompts = telegram.bodies("sendMessage")
+        prompt_a = next(body for body in prompts if body["chat_id"] == A and "reply_markup" in body)
+        assert action_data(prompt_a, "quick_strike").startswith("fight:")
 
         duel = await get_duel(session_factory, duel_id)
-        assert duel.stage == "awaiting_winner_choice"
-        assert (duel.winner_telegram_id, duel.loser_telegram_id) == (A, B)
-        assert duel.compress_hp is True and duel.outcome_message_id == 100
-        winner = await get_ghoul(session_factory, A)
-        assert winner is not None and winner.level_progress == pytest.approx(1.0)
+        assert duel.stage == "running"
 
     async def test_consent_after_the_invite_ended(self, feed, session_factory, invite):
         await self._seed(session_factory)
@@ -357,89 +375,35 @@ class TestConsent:
         assert answer["text"] == only_text(Dialogs.duel.consent.stale())
         assert answer["show_alert"] is True
 
-    async def test_plain_text_when_rich_fails(
-        self, feed, telegram, session_factory, invite
-    ):
-        await self._seed(session_factory)
-        duel_id = await invite(session_factory)
-        await feed(press(duel_id, "consent_target", B))
-        telegram.errors["sendRichMessage"] = (400, "Bad Request: rich not supported")
-
-        telegram = await feed(press(duel_id, "consent_initiator", A))
-
-        (body,) = telegram.bodies("sendMessage")
-        assert matches_phrase(body["text"], "fight.summary")
-        assert button_data(body, only_text(Dialogs.duel.buttons.rob())) == f"duel:{duel_id}:outcome_rob:{A}"
-
-    async def test_much_stronger_side_chooses(self, feed, session_factory, invite):
-        await self._seed(session_factory, a=FAVORED)
-        duel_id = await invite(session_factory)
-        await feed(press(duel_id, "consent_target", B))
-
-        telegram = await feed(press(duel_id, "consent_initiator", A))
-
-        group, dm = telegram.bodies("sendMessage")
-        assert group["chat_id"] == GROUP
-        assert group["text"] == only_text(Dialogs.duel.consent.waiting_favored())
-        assert dm["chat_id"] == A
-        assert matches_phrase(dm["text"], "duel.fora.question")
-        assert button_data(dm, only_text(Dialogs.duel.buttons.handicap())) == f"duel:{duel_id}:fora_handicap:{A}"
-        assert telegram.methods_called("sendRichMessage") == 0
-        duel = await get_duel(session_factory, duel_id)
-        assert duel.stage == "awaiting_serious_or_handicap"
-        assert duel.favored_telegram_id == A
-
-    @pytest.mark.parametrize(
-        ("action", "compress"), [("fora_serious", False), ("fora_handicap", True)]
-    )
-    async def test_fora_choice_runs_the_fight(
-        self, feed, session_factory, invite, action, compress
-    ):
-        await self._seed(session_factory, a=FAVORED)
-        duel_id = await invite(session_factory)
-        await feed(press(duel_id, "consent_target", B))
-        await feed(press(duel_id, "consent_initiator", A))
-
-        telegram = await feed(press(duel_id, action, A))
-
-        (answer,) = telegram.bodies("answerCallbackQuery")
-        assert answer["text"] == only_text(Dialogs.duel.accepted())
-        (edited,) = telegram.bodies("editMessageText")
-        assert edited["text"] == only_text(Dialogs.duel.fora.starting())
-        assert telegram.methods_called("sendRichMessage") == 1
-        duel = await get_duel(session_factory, duel_id)
-        assert duel.compress_hp is compress
-        assert duel.stage == "awaiting_winner_choice"
-
-        telegram = await feed(press(duel_id, action, A))
-        (late,) = telegram.bodies("answerCallbackQuery")
-        assert late["text"] == only_text(Dialogs.duel.stale())
-
-
 class TestOutcome:
     @pytest.fixture
-    async def fought(self, feed, session_factory, invite) -> int:
+    async def fought(self, feed, session_factory, dispatcher, invite) -> int:
         await seed_duelist(session_factory, A, "Вася", **WINNER)
         await seed_duelist(session_factory, B, "Петя", **HARMLESS)
         duel_id = await invite(session_factory)
-        await feed(press(duel_id, "consent_target", B))
-        await feed(press(duel_id, "consent_initiator", A))
+        await finish_duel(feed, session_factory, dispatcher, duel_id)
         return duel_id
 
     async def test_release(self, feed, session_factory, fought):
+        before = await get_duel(session_factory, fought)
+        assert (before.winner_telegram_id, before.loser_telegram_id) == (A, B)
         telegram = await feed(press(fought, "outcome_release", A))
 
         (answer,) = telegram.bodies("answerCallbackQuery")
         assert answer["text"] == only_text(Dialogs.duel.accepted())
         assert telegram.bodies("editMessageReplyMarkup") == [
-            {"chat_id": GROUP, "message_id": 100}
+            {"chat_id": A, "message_id": 100}
         ]
         sent = telegram.bodies("sendMessage")
         assert sorted(b["chat_id"] for b in sent) == sorted([A, B, GROUP])
-        released, rest = sent[0]["text"].split("\n\n", 1)
-        assert released in phrase_texts(
+        expected_releases = phrase_texts(
             Dialogs.duel.outcome.released(winner="Вася ", loser="Петя ")
         )
+        outcome_message = next(
+            body["text"] for body in sent if body["text"].split("\n\n", 1)[0] in expected_releases
+        )
+        released, rest = outcome_message.split("\n\n", 1)
+        assert released in expected_releases
         outcome = Dialogs.duel.outcome
         assert rest == (
             only_text(outcome.experience(winner="Вася ", progress="1.00"))
@@ -508,12 +472,19 @@ class TestDraw:
         await seed_duelist(session_factory, B, "Петя", **HARMLESS)
         duel_id = await invite(session_factory)
         await feed(press(duel_id, "consent_target", B))
-
-        telegram = await feed(press(duel_id, "consent_initiator", A))
-
-        (rich,) = telegram.bodies("sendRichMessage")
-        assert only_text(Dialogs.fight.draw()) in rich_texts(rich)
-        assert "reply_markup" not in rich
+        started = await feed(press(duel_id, "consent_initiator", A))
+        prompts = started.bodies("sendMessage")
+        prompt_a = next(body for body in prompts if body["chat_id"] == A and "reply_markup" in body)
+        prompt_b = next(body for body in prompts if body["chat_id"] == B and "reply_markup" in body)
+        telegram = None
+        for _ in range(12):
+            await feed(battle_press(prompt_a, "concentrate", A))
+            telegram = await feed(battle_press(prompt_b, "concentrate", B))
+        assert telegram is not None
+        assert any(
+            only_text(Dialogs.fight.result.draw()) in body["text"]
+            for body in telegram.bodies("editMessageText")
+        )
         duel = await get_duel(session_factory, duel_id)
         assert duel.stage == "done"
         assert not await is_busy(session_factory, A)
@@ -562,40 +533,29 @@ class TestTicker:
         telegram = await tick(60)
         assert telegram.calls == []
 
-    async def test_fora_timeout_gives_handicap(
-        self, feed, session_factory, invite, tick
+    async def test_outcome_timeout_releases(
+        self, feed, session_factory, dispatcher, invite, tick
     ):
-        await self._seed(session_factory, a=FAVORED)
-        duel_id = await invite(session_factory)
-        await feed(press(duel_id, "consent_target", B))
-        await feed(press(duel_id, "consent_initiator", A))
-        await tick()
-
-        telegram = await tick(30)
-
-        assert telegram.methods_called("sendRichMessage") == 1
-        duel = await get_duel(session_factory, duel_id)
-        assert duel.compress_hp is True
-        assert duel.stage == "awaiting_winner_choice"
-
-    async def test_outcome_timeout_releases(self, feed, session_factory, invite, tick):
         await self._seed(session_factory)
         duel_id = await invite(session_factory)
-        await feed(press(duel_id, "consent_target", B))
-        await feed(press(duel_id, "consent_initiator", A))
-        await tick()
+        await finish_duel(feed, session_factory, dispatcher, duel_id)
 
         telegram = await tick(60)
 
-        released = telegram.bodies("sendMessage")[0]["text"].split("\n")[0]
-        assert released in phrase_texts(
+        expected_releases = phrase_texts(
             Dialogs.duel.outcome.released(winner="Вася ", loser="Петя ")
         )
+        released = next(
+            body["text"].split("\n", 1)[0]
+            for body in telegram.bodies("sendMessage")
+            if body["text"].split("\n", 1)[0] in expected_releases
+        )
+        assert released in expected_releases
         duel = await get_duel(session_factory, duel_id)
         assert duel.stage == "done" and duel.winner_choice == "outcome_release"
         assert not await is_busy(session_factory, B)
 
-    async def test_countdown_restarts_on_the_next_stage(
+    async def test_turn_timeout_starts_when_the_duel_begins(
         self, feed, session_factory, invite, tick
     ):
         await self._seed(session_factory)
@@ -607,7 +567,7 @@ class TestTicker:
 
         await tick(20)  # 70 с после приглашения, но стадия выбора только началась
         duel = await get_duel(session_factory, duel_id)
-        assert duel.stage == "awaiting_winner_choice"
+        assert duel.stage == "running"
 
     async def test_failed_expiry_is_retried_after_a_full_stage(
         self, session_factory, invite, tick, monkeypatch

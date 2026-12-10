@@ -59,6 +59,7 @@ from .services.notify import NotifyError, SelfrotBotNotifier
 from .services.quiz import QuizService
 from .services.llm import LlmClient
 from .services.analytics import AnalyticsRecorder
+from .services.battle_sessions import BattleSessionStore
 from .services.chart_game import ChartGameService, ChartVideos
 from .services.roulette import RouletteService, RouletteVideos, VideoSet, release_url
 from .services.notify import TelegramDocsChannel
@@ -138,6 +139,7 @@ class Dispatcher(BaseDispatcher[AppContext]):
         self.subscriber_cache = SubscriberCache()
         self.wikipedia_service = WikipediaService()
         self.mob_service = MobService()
+        self.battle_sessions = BattleSessionStore()
         self.video_cutter_service = VideoCutterService()
         self.video_worker = VideoWorker(self.video_cutter_service)
         # Один клиент квиза на процесс: refresh-токены ghoul_quiz 0.2 одноразовые.
@@ -253,6 +255,7 @@ class Dispatcher(BaseDispatcher[AppContext]):
             video_cutter_service=self.video_cutter_service,
             video_worker=self.video_worker,
             analytics=self.analytics,
+            battle_sessions=self.battle_sessions,
         )
 
     async def on_startup(self) -> None:

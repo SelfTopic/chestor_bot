@@ -10,7 +10,7 @@ from src.bot.exceptions import (
 
 from ...context import AppContext
 from ..types import TextUserMessage
-from .mob_battle import answer_mob_battle, rewards_text
+from .battle_messaging import send_mob_prompt
 
 COOLDOWN_NAME = "MOB_FIGHT"
 
@@ -26,14 +26,14 @@ class MobFightHandler(MessageHandler[AppContext[TextUserMessage]]):
         ctx = self.ctx
         message = ctx.message
         telegram_id = message.user.id
-        battles = ctx.battle_record_service
-
-        user = await ctx.db_user()
-        ghoul = await ctx.db_ghoul()
 
         try:
+            ghoul = await ctx.db_ghoul()
             await ctx.battle_engine.validate_ghoul(
-                ghoul, has_pending_confirmation=lambda g: battles.is_busy(g.telegram_id)
+                ghoul,
+                has_pending_confirmation=lambda ghoul: ctx.battle_record_service.is_busy(
+                    ghoul.telegram_id
+                ),
             )
         except FighterIsDeadError:
             await ctx.say(Dialogs.ghoul.dead(), reply=True)
@@ -59,39 +59,26 @@ class MobFightHandler(MessageHandler[AppContext[TextUserMessage]]):
             )
             return
 
-        if not await battles.try_claim_mob_fight(telegram_id):
+        if not await ctx.battle_record_service.try_claim_mob_fight(telegram_id):
             await ctx.say(self.busy_text, reply=True)
             return
 
-        battle = await ctx.battle_service.fight_mob(
+        user = await ctx.db_user()
+        session = await ctx.battle_service.start_mob_fight(
             user,
             ghoul,
             name=await ctx.name(user.telegram_id, user.full_name),
             mob_name=ctx.text(Dialogs.vocab.mob()),
+            chat_id=message.chat.id,
             is_forced=False,
             reward_log="mob fight reward",
         )
         await ctx.cooldown_service.set_cooldown(telegram_id, COOLDOWN_NAME)
-
-        await answer_mob_battle(ctx, message, battle, what="mob fight")
-
-        if battle.report.winner == "a":
-            outcome = rewards_text(ctx, battle)
-        elif battle.report.winner == "b":
-            outcome = ctx.text(Dialogs.mob.lost())
-        else:
-            outcome = ctx.text(Dialogs.mob.draw())
-
-        score = await ctx.battle_service.score(telegram_id, "mob")
-        await ctx.say(
-            Dialogs.mob.summary(
-                outcome=outcome,
-                total=score.total,
-                wins=score.wins,
-                losses=score.losses,
-            )
-        )
+        if not await send_mob_prompt(ctx.bot, ctx, session):
+            await ctx.battle_service.cancel_mob_start(session)
 
 
 class MobFightRouter(BaseRouter[AppContext]):
     handlers = (MobFightHandler,)
+
+__all__ = ["MobFightRouter"]
