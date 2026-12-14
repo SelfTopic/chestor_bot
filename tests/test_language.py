@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select, update
 
 from src.bot.dialogs import DIALOGS_DIR, Dialogs, load_texts
-from src.bot.routers.common.language_router import LanguagePress
+from src.bot.routers.common.language_router import LanguagePress, TonePress
 from src.bot.services.dialog import DialogService
 from src.database.models import Chat, User
 
@@ -157,7 +157,7 @@ async def test_new_chat_speaks_the_adders_language_and_keeps_it(feed, session_fa
 
     (greeting,) = (await feed(added)).sent
 
-    english = load_texts(DIALOGS_DIR / "en")[Dialogs.moderation.bot_added().key].variants
+    english = load_texts(DIALOGS_DIR / "en")[Dialogs.moderation.bot_added().key].options()
     hint = only_text(Dialogs.language.hint())
     assert greeting in {f"{text}\n\n{hint}" for text in english}
     assert await chat_language(session_factory) == "en"
@@ -201,3 +201,29 @@ async def test_only_admins_change_the_chat_language(feed, telegram, session_fact
 
     await press(feed, data, uid=99, chat=GROUP)
     assert await chat_language(session_factory) == "en"
+
+
+async def test_tone_is_private_and_independent_of_language(feed, telegram):
+    await said(feed, "/tone", "ru")
+    (body,) = telegram.bodies("sendMessage")
+    await press(feed, button_data(body, only_text(Dialogs.tone.polite())), 42, 42)
+    (reply,) = await said(feed, "bot", "en")
+    assert reply in load_texts(DIALOGS_DIR / "en")["bot"].variants
+    await press(feed, TonePress(polite=False).pack(), 42, 42)
+    (reply,) = await said(feed, "бот", "ru")
+    assert reply in load_texts()["bot"].rough
+
+
+async def test_only_admins_can_set_group_tone(feed, telegram):
+    telegram.results["getChatAdministrators"] = [owner_dict(99)]
+    assert await said(feed, "/tone", "ru", GROUP) == [only_text(Dialogs.tone.admins_only())]
+    data = TonePress(polite=True).pack()
+    alert = await press(feed, data, 42, GROUP)
+    assert alert.bodies("answerCallbackQuery")[0]["show_alert"]
+    (reply,) = await said(feed, "бот", "ru", GROUP)
+    assert reply in load_texts()["bot"].rough
+    await press(feed, data, 99, GROUP)
+    (reply,) = await said(feed, "бот", "ru", GROUP)
+    assert reply in load_texts()["bot"].variants
+    (reply,) = await said(feed, "бот", "ru")
+    assert reply in load_texts()["bot"].rough

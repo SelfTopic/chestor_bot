@@ -200,146 +200,357 @@ moderation:
     log_warn_expired: '🕊 «{chat}» · варн сгорел, осталось {count}/{limit}: {name} (id {id})'
   rough:
     muted:
-      - '⛓ CCG пакует: {name} едет в Кокурию {term}. Посиди, подумай.'
-      - '⛓ {name} отправляется в Кокурию {term}. Рот закрыт.'
+      text: 🔇 {name} в муте {term}.
+      rough:
+        - '⛓ CCG пакует: {name} едет в Кокурию {term}. Посиди, подумай.'
+        - '⛓ {name} отправляется в Кокурию {term}. Рот закрыт.'
     muted_for:
-      - '⛓ CCG пакует: {name} едет в Кокурию {term}. Статья: {reason}'
-      - '⛓ {name} отправляется в Кокурию {term}. За что: {reason}'
+      text: '🔇 {name} в муте {term}. Причина: {reason}'
+      rough:
+        - '⛓ CCG пакует: {name} едет в Кокурию {term}. Статья: {reason}'
+        - '⛓ {name} отправляется в Кокурию {term}. За что: {reason}'
     unmuted:
-      - '🔓 {name} выходит из Кокурии. Веди себя тихо.'
-      - '🔓 {name} на воле. Не радуйся, CCG следит.'
-    not_muted: '{name} и так на воле, кого выпускать-то?'
+      text: 🔊 {name} снова может писать.
+      rough:
+        - '🔓 {name} выходит из Кокурии. Веди себя тихо.'
+        - '🔓 {name} на воле. Не радуйся, CCG следит.'
+    not_muted:
+      text: '{name} и так не в муте.'
+      rough: '{name} и так на воле, кого выпускать-то?'
     banned:
-      - '🚷 {name} вылетает из 20-го района {term}. Дорогу сюда забудь.'
-      - '🚷 Метка CCG: {name} сюда не заходит {term}.'
+      text: 🚫 {name} получает бан {term}.
+      rough:
+        - '🚷 {name} вылетает из 20-го района {term}. Дорогу сюда забудь.'
+        - '🚷 Метка CCG: {name} сюда не заходит {term}.'
     banned_for:
-      - '🚷 {name} вылетает из 20-го района {term}. Статья: {reason}'
-      - '🚷 Метка CCG: {name} сюда не заходит {term}. За что: {reason}'
-    unbanned: '🚪 Метку CCG сняли: {name} может вернуться по ссылке.'
-    not_banned: '{name} и так не в бане, кого прощать-то?'
+      text: '🚫 {name} получает бан {term}. Причина: {reason}'
+      rough:
+        - '🚷 {name} вылетает из 20-го района {term}. Статья: {reason}'
+        - '🚷 Метка CCG: {name} сюда не заходит {term}. За что: {reason}'
+    unbanned:
+      text: '✅ Бан снят: {name} может вернуться по ссылке.'
+      rough: '🚪 Метку CCG сняли: {name} может вернуться по ссылке.'
+    not_banned:
+      text: '{name} и так не в бане.'
+      rough: '{name} и так не в бане, кого прощать-то?'
     kicked:
-      - '🥾 {name} летит за дверь. Захочет — вернётся по ссылке.'
-      - '🥾 Пинок под зад: {name} за дверью.'
+      text: 👢 {name} удаляется из чата. Вернуться можно по ссылке.
+      rough:
+        - '🥾 {name} летит за дверь. Захочет — вернётся по ссылке.'
+        - '🥾 Пинок под зад: {name} за дверью.'
     kicked_for:
-      - '🥾 {name} летит за дверь. Статья: {reason}'
-      - '🥾 Пинок под зад: {name} за дверью. За что: {reason}'
-    target_absent: '{name} тут нет, пинать некого.'
-    mute_usage: |-
-      Кого пакуем? Ответь на сообщение или дай @username/id, срок и статью:
-      мут 30м флуд
-      /mute @username 1 час 30 мин спам
-      Без срока — срок по умолчанию, «навсегда» — с концами.
-    unmute_usage: 'Кого выпускаем? Ответь «размут» на сообщение или дай @username/id: /unmute @username'
-    ban_usage: |-
-      Кого гоним? Ответь на сообщение или дай @username/id, срок и статью:
-      бан 1д реклама
-      /ban @username навсегда спам
-      Без срока — срок по умолчанию.
-    unban_usage: 'Кого прощаем? Ответь «разбан» на сообщение или дай @username/id: /unban @username'
-    kick_usage: |-
-      Кого пинаем? Ответь на сообщение или дай @username/id, статья по желанию:
-      кик флуд
-      /kick @username
-    mute_default_set: '⚙️ Понял. Кто без срока — сидит в Кокурии {term}.'
-    mute_default_current: |-
-      ⚙️ Без срока пакую в Кокурию {term}.
-      Поменять: «мут дефолт 1ч» или /mute_default 1h, «навсегда» — с концами.
-    ban_default_set: '⚙️ Понял. Кто без срока — вылетает {term}.'
-    ban_default_current: |-
-      ⚙️ Без срока выгоняю {term}.
-      Поменять: «бан дефолт 1д» или /ban_default 1d, «навсегда» — с концами.
+      text: '👢 {name} удаляется из чата. Причина: {reason}'
+      rough:
+        - '🥾 {name} летит за дверь. Статья: {reason}'
+        - '🥾 Пинок под зад: {name} за дверью. За что: {reason}'
+    target_absent:
+      text: '{name} нет в чате.'
+      rough: '{name} тут нет, пинать некого.'
+    mute_usage:
+      text: |-
+        Мут — ответом на сообщение или по @username/id, срок и причина по желанию:
+        мут 30м флуд
+        /mute @username 1 час 30 мин спам
+        Без срока — срок по умолчанию, «навсегда» — без срока.
+      rough: |-
+        Кого пакуем? Ответь на сообщение или дай @username/id, срок и статью:
+        мут 30м флуд
+        /mute @username 1 час 30 мин спам
+        Без срока — срок по умолчанию, «навсегда» — с концами.
+    unmute_usage:
+      text: 'Размут — ответом на сообщение («размут») или по @username/id: /unmute @username'
+      rough: 'Кого выпускаем? Ответь «размут» на сообщение или дай @username/id: /unmute @username'
+    ban_usage:
+      text: |-
+        Бан — ответом на сообщение или по @username/id, срок и причина по желанию:
+        бан 1д реклама
+        /ban @username навсегда спам
+        Без срока — срок по умолчанию.
+      rough: |-
+        Кого гоним? Ответь на сообщение или дай @username/id, срок и статью:
+        бан 1д реклама
+        /ban @username навсегда спам
+        Без срока — срок по умолчанию.
+    unban_usage:
+      text: 'Разбан — ответом на сообщение («разбан») или по @username/id: /unban @username'
+      rough: 'Кого прощаем? Ответь «разбан» на сообщение или дай @username/id: /unban @username'
+    kick_usage:
+      text: |-
+        Кик — ответом на сообщение или по @username/id, причина по желанию:
+        кик флуд
+        /kick @username
+      rough: |-
+        Кого пинаем? Ответь на сообщение или дай @username/id, статья по желанию:
+        кик флуд
+        /kick @username
+    mute_default_set:
+      text: ⚙️ Мут без срока теперь даётся {term}.
+      rough: '⚙️ Понял. Кто без срока — сидит в Кокурии {term}.'
+    mute_default_current:
+      text: |-
+        ⚙️ Мут без срока даётся {term}.
+        Поменять: «мут дефолт 1ч» или /mute_default 1h, «навсегда» — без срока.
+      rough: |-
+        ⚙️ Без срока пакую в Кокурию {term}.
+        Поменять: «мут дефолт 1ч» или /mute_default 1h, «навсегда» — с концами.
+    ban_default_set:
+      text: ⚙️ Бан без срока теперь даётся {term}.
+      rough: '⚙️ Понял. Кто без срока — вылетает {term}.'
+    ban_default_current:
+      text: |-
+        ⚙️ Бан без срока даётся {term}.
+        Поменять: «бан дефолт 1д» или /ban_default 1d, «навсегда» — без срока.
+      rough: |-
+        ⚙️ Без срока выгоняю {term}.
+        Поменять: «бан дефолт 1д» или /ban_default 1d, «навсегда» — с концами.
     voice_set:
-      - ⚙️ Ну всё, CCG выходит на смену. Теперь по-грубому.
-      - ⚙️ Вежливость кончилась. Дальше по-грубому.
-    voice_current: |-
-      ⚙️ Сейчас я грубый. И не проси по-хорошему.
-      Смягчить: «Стиль модерации нейтральный» или /moderation_voice neutral
-    admin_chat_none: |-
-      Штаба у вас нет, докладывать некуда.
-      Завести: /set_admin_chat @чат_админов (или его id), потом подтвердить в том чате.
-    admin_chat_current: |-
-      Рапорты CCG уходят в «{chat}».
-      Разогнать штаб: /set_admin_chat off
-    admin_chat_requested: |-
-      Хотите штаб в «{chat}»? Пусть владелец этого чата подтвердит там:
-      {command}
-    admin_chat_linked: 'Штаб развёрнут. Сюда пойдут рапорты CCG и все перемены в «{chat}».'
-    admin_chat_unlinked: Штаб в «{chat}» разогнан, рапортов больше не будет.
-    admin_chat_not_linked: Штаба и так нет, разгонять некого.
-    admin_chat_not_found: 'Группа {query}? Не знаю такой. Дай @username или id, и чтобы я там был.'
-    admin_chat_self: Штаб сам в себе? Не выйдет.
-    admin_chat_taken: Этот чат уже штаб для другого чата. Ищите свой.
-    owner_only: Штаб заводит и разгоняет только владелец чата.
-    log_muted: '⛓ Рапорт CCG, «{chat}»: {name} (id {id}) в Кокурии {term}. Упаковка: {moderator}'
-    log_muted_for: '⛓ Рапорт CCG, «{chat}»: {name} (id {id}) в Кокурии {term}. Упаковка: {moderator}. Статья: {reason}'
-    log_unmuted: '🔓 Рапорт CCG, «{chat}»: {name} (id {id}) выходит из Кокурии. Выпуск: {moderator}'
-    log_banned: '🚷 Рапорт CCG, «{chat}»: {name} (id {id}) вылетает {term}. Изгнание: {moderator}'
-    log_banned_for: '🚷 Рапорт CCG, «{chat}»: {name} (id {id}) вылетает {term}. Изгнание: {moderator}. Статья: {reason}'
-    log_unbanned: '🚪 Рапорт CCG, «{chat}»: {name} (id {id}) снова может зайти. Прощение: {moderator}'
-    log_kicked: '🥾 Рапорт CCG, «{chat}»: {name} (id {id}) за дверью. Пинок: {moderator}'
-    log_kicked_for: '🥾 Рапорт CCG, «{chat}»: {name} (id {id}) за дверью. Пинок: {moderator}. Статья: {reason}'
-    log_mute_default: '⚙️ Рапорт CCG, «{chat}»: без срока теперь пакуем {term}. Приказ: {moderator}'
-    log_ban_default: '⚙️ Рапорт CCG, «{chat}»: без срока теперь выгоняем {term}. Приказ: {moderator}'
-    log_voice: '⚙️ Рапорт CCG, «{chat}»: вежливость кончилась, модерация по-грубому. Приказ: {moderator}'
-    log_unlinked: '⚙️ Рапорт CCG: штаб «{chat}» здесь разогнан. Приказ: {moderator}'
-    user_not_found: 'Кто такой {query}? CCG про такого не слышала. Ответь на его сообщение или дай id.'
-    anonymous: Сними маску, анонимус. Из-за угла тут не пакуют.
-    moderator_lacks_right: 'Руки коротки. Нужно право {right}.'
-    bot_lacks_right: 'Мне не дали право {right}. Без него я тут никого не упакую.'
-    target_is_admin: '{name} — админ. Своих CCG не трогает.'
-    term_out_of_range: 'Кокурия так не работает: от {min} до {max} или «навсегда».'
-    feature_disabled: 'CCG здесь это не делает: {feature} выключено в «настройках модерации».'
-    log_feature: '⚙️ Рапорт CCG, «{chat}»: {feature} — {state}. Приказ: {moderator}'
+      text: ⚙️ Выбран грубый голос модерации. Вежливый тон /tone остаётся в силе.
+      rough:
+        - ⚙️ Ну всё, CCG выходит на смену. Теперь по-грубому.
+        - ⚙️ Вежливость кончилась. Дальше по-грубому.
+    voice_current:
+      text: |-
+        ⚙️ Выбран грубый голос модерации. Пока включён вежливый тон /tone, ответы остаются нейтральными.
+        Сменить голос модерации — /moderation_voice neutral
+      rough: |-
+        ⚙️ Сейчас я грубый. И не проси по-хорошему.
+        Смягчить: «Стиль модерации нейтральный» или /moderation_voice neutral
+    admin_chat_none:
+      text: |-
+        Чат админов не привязан.
+        Привязать: /set_admin_chat @чат_админов (или его id), потом подтвердить в том чате.
+      rough: |-
+        Штаба у вас нет, докладывать некуда.
+        Завести: /set_admin_chat @чат_админов (или его id), потом подтвердить в том чате.
+    admin_chat_current:
+      text: |-
+        Чат админов — «{chat}».
+        Отвязать: /set_admin_chat off
+      rough: |-
+        Рапорты CCG уходят в «{chat}».
+        Разогнать штаб: /set_admin_chat off
+    admin_chat_requested:
+      text: |-
+        Запрос: сделать «{chat}» чатом админов этого чата.
+        Чтобы подтвердить, владелец этого чата пишет в «{chat}»:
+        {command}
+      rough: |-
+        Хотите штаб в «{chat}»? Пусть владелец этого чата подтвердит там:
+        {command}
+    admin_chat_linked:
+      text: 'Готово: сюда будут приходить действия модерации и изменения настроек чата «{chat}».'
+      rough: 'Штаб развёрнут. Сюда пойдут рапорты CCG и все перемены в «{chat}».'
+    admin_chat_unlinked:
+      text: Чат админов «{chat}» отвязан.
+      rough: Штаб в «{chat}» разогнан, рапортов больше не будет.
+    admin_chat_not_linked:
+      text: Чат админов и так не привязан.
+      rough: Штаба и так нет, разгонять некого.
+    admin_chat_not_found:
+      text: Не нашёл группу {query}. Укажите @username или id группы, где есть бот.
+      rough: 'Группа {query}? Не знаю такой. Дай @username или id, и чтобы я там был.'
+    admin_chat_self:
+      text: Чат не может быть чатом админов сам для себя.
+      rough: Штаб сам в себе? Не выйдет.
+    admin_chat_taken:
+      text: Этот чат уже служит чатом админов другому чату.
+      rough: Этот чат уже штаб для другого чата. Ищите свой.
+    owner_only:
+      text: Привязывать и отвязывать чат админов может только владелец чата.
+      rough: Штаб заводит и разгоняет только владелец чата.
+    log_muted:
+      text: '🔇 «{chat}» · мут {term}: {name} (id {id}). Модератор: {moderator}'
+      rough: '⛓ Рапорт CCG, «{chat}»: {name} (id {id}) в Кокурии {term}. Упаковка: {moderator}'
+    log_muted_for:
+      text: '🔇 «{chat}» · мут {term}: {name} (id {id}). Модератор: {moderator}. Причина: {reason}'
+      rough: '⛓ Рапорт CCG, «{chat}»: {name} (id {id}) в Кокурии {term}. Упаковка: {moderator}. Статья: {reason}'
+    log_unmuted:
+      text: '🔊 «{chat}» · размут: {name} (id {id}). Модератор: {moderator}'
+      rough: '🔓 Рапорт CCG, «{chat}»: {name} (id {id}) выходит из Кокурии. Выпуск: {moderator}'
+    log_banned:
+      text: '🚫 «{chat}» · бан {term}: {name} (id {id}). Модератор: {moderator}'
+      rough: '🚷 Рапорт CCG, «{chat}»: {name} (id {id}) вылетает {term}. Изгнание: {moderator}'
+    log_banned_for:
+      text: '🚫 «{chat}» · бан {term}: {name} (id {id}). Модератор: {moderator}. Причина: {reason}'
+      rough: '🚷 Рапорт CCG, «{chat}»: {name} (id {id}) вылетает {term}. Изгнание: {moderator}. Статья: {reason}'
+    log_unbanned:
+      text: '✅ «{chat}» · разбан: {name} (id {id}). Модератор: {moderator}'
+      rough: '🚪 Рапорт CCG, «{chat}»: {name} (id {id}) снова может зайти. Прощение: {moderator}'
+    log_kicked:
+      text: '👢 «{chat}» · кик: {name} (id {id}). Модератор: {moderator}'
+      rough: '🥾 Рапорт CCG, «{chat}»: {name} (id {id}) за дверью. Пинок: {moderator}'
+    log_kicked_for:
+      text: '👢 «{chat}» · кик: {name} (id {id}). Модератор: {moderator}. Причина: {reason}'
+      rough: '🥾 Рапорт CCG, «{chat}»: {name} (id {id}) за дверью. Пинок: {moderator}. Статья: {reason}'
+    log_mute_default:
+      text: '⚙️ «{chat}» · мут без срока теперь {term}. Модератор: {moderator}'
+      rough: '⚙️ Рапорт CCG, «{chat}»: без срока теперь пакуем {term}. Приказ: {moderator}'
+    log_ban_default:
+      text: '⚙️ «{chat}» · бан без срока теперь {term}. Модератор: {moderator}'
+      rough: '⚙️ Рапорт CCG, «{chat}»: без срока теперь выгоняем {term}. Приказ: {moderator}'
+    log_voice:
+      text: '⚙️ «{chat}» · выбран грубый голос модерации. Модератор: {moderator}'
+      rough: '⚙️ Рапорт CCG, «{chat}»: вежливость кончилась, модерация по-грубому. Приказ: {moderator}'
+    log_unlinked:
+      text: '⚙️ Чат «{chat}» отвязан от этого чата админов. Модератор: {moderator}'
+      rough: '⚙️ Рапорт CCG: штаб «{chat}» здесь разогнан. Приказ: {moderator}'
+    user_not_found:
+      text: Не нашёл {query}. Ответь на сообщение этого человека или укажи его id.
+      rough: 'Кто такой {query}? CCG про такого не слышала. Ответь на его сообщение или дай id.'
+    anonymous:
+      text: Анонимному админу модерация через бота недоступна — бот не видит, кто пишет.
+      rough: Сними маску, анонимус. Из-за угла тут не пакуют.
+    moderator_lacks_right:
+      text: Для этого нужно право {right}.
+      rough: 'Руки коротки. Нужно право {right}.'
+    bot_lacks_right:
+      text: Боту не хватает права {right}. Выдайте его в настройках администраторов.
+      rough: 'Мне не дали право {right}. Без него я тут никого не упакую.'
+    target_is_admin:
+      text: '{name} — администратор, его наказать нельзя.'
+      rough: '{name} — админ. Своих CCG не трогает.'
+    term_out_of_range:
+      text: Срок — от {min} до {max} или «навсегда».
+      rough: 'Кокурия так не работает: от {min} до {max} или «навсегда».'
+    feature_disabled:
+      text: 'Это выключено в настройках модерации чата: {feature}. Включить — «настройки модерации».'
+      rough: 'CCG здесь это не делает: {feature} выключено в «настройках модерации».'
+    log_feature:
+      text: '⚙️ «{chat}» · {feature}: {state}. Модератор: {moderator}'
+      rough: '⚙️ Рапорт CCG, «{chat}»: {feature} — {state}. Приказ: {moderator}'
     warned:
-      - '⚠️ CCG берёт {name} на карандаш: {count} из {limit}.'
-      - '⚠️ {name}, это предупреждение. {count} из {limit}, дальше — Кокурия.'
+      text: '⚠️ {name} получает варн: {count} из {limit}.'
+      rough:
+        - '⚠️ CCG берёт {name} на карандаш: {count} из {limit}.'
+        - '⚠️ {name}, это предупреждение. {count} из {limit}, дальше — Кокурия.'
     warned_for:
-      - '⚠️ CCG берёт {name} на карандаш: {count} из {limit}. Статья: {reason}'
-      - '⚠️ {name}, это предупреждение. {count} из {limit}. За что: {reason}'
-    warn_penalty_muted: '⛓ {name} собрал {limit} из {limit}. CCG пакует в Кокурию {term}.'
-    warn_penalty_banned: '🚷 {name} собрал {limit} из {limit} и вылетает из 20-го района {term}.'
-    warn_penalty_kicked: '🥾 {name} собрал {limit} из {limit}. Пинок под зад, за дверь.'
-    unwarned: '🧽 С {name} стёрли одну метку CCG, осталось {count} из {limit}.'
-    no_warnings: '{name} чист перед CCG, стирать нечего.'
-    warns_none: '{name} чист перед CCG.'
-    warns_list: |-
-      📋 Досье CCG на {name}: {count} из {limit}.
-      {items}
-    warns_item: '• {reason} — сгорит {left}'
-    warns_item_forever: '• {reason} — навечно в досье'
-    no_reason: без статьи
-    warn_usage: |-
-      Кого берём на карандаш? Ответь на сообщение или дай @username/id, статья по желанию:
-      варн флуд
-      /warn @username спам
-    unwarn_usage: 'С кого стираем метку? Ответь «снять варн» на сообщение или дай @username/id: /unwarn @username'
-    warns_usage: 'Досье: своё — «варны»; чужое (только админам) — ответом или по @username/id: /warns @username'
-    warn_limit_set: '⚙️ Понял. Пакую на {limit}-й метке.'
-    warn_limit_current: |-
-      ⚙️ Пакую на {limit}-й метке.
-      Поменять: «варн лимит 5» или /warn_limit 5 (от {min} до {max}).
-    warn_limit_out_of_range: 'Меток — от {min} до {max}, CCG не резиновая.'
-    warn_penalty_set: '⚙️ Понял. Кто соберёт все метки — получает {penalty}.'
-    warn_penalty_current: |-
-      ⚙️ Кто собрал все метки — получает {penalty}.
-      Поменять: «варн наказание мут 1ч» или /warn_action ban 1d (мут, бан или кик; без срока — прежний срок).
-    warn_expiry_set: '⚙️ Понял. Метки сгорают {term}.'
-    warn_expiry_current: |-
-      ⚙️ Метки сгорают {term}.
-      Поменять: «варн срок 3д» или /warn_expiry 3d, «навсегда» — навечно в досье.
-    log_warned: '⚠️ Рапорт CCG, «{chat}»: метка {count}/{limit} на {name} (id {id}). Выдал: {moderator}'
-    log_warned_for: '⚠️ Рапорт CCG, «{chat}»: метка {count}/{limit} на {name} (id {id}). Выдал: {moderator}. Статья: {reason}'
-    log_unwarned: '🧽 Рапорт CCG, «{chat}»: с {name} (id {id}) стёрли метку, осталось {count}/{limit}. Стёр: {moderator}'
-    log_warn_penalty_muted: '⛓ Рапорт CCG, «{chat}»: {name} (id {id}) собрал {limit}/{limit}, Кокурия {term}. Выдал: {moderator}'
-    log_warn_penalty_banned: '🚷 Рапорт CCG, «{chat}»: {name} (id {id}) собрал {limit}/{limit}, вылетает {term}. Выдал: {moderator}'
-    log_warn_penalty_kicked: '🥾 Рапорт CCG, «{chat}»: {name} (id {id}) собрал {limit}/{limit}, за дверью. Выдал: {moderator}'
-    log_warn_limit: '⚙️ Рапорт CCG, «{chat}»: пакуем на {limit}-й метке. Приказ: {moderator}'
-    log_warn_penalty: '⚙️ Рапорт CCG, «{chat}»: за все метки теперь {penalty}. Приказ: {moderator}'
-    log_warn_expiry: '⚙️ Рапорт CCG, «{chat}»: метки сгорают {term}. Приказ: {moderator}'
+      text: '⚠️ {name} получает варн: {count} из {limit}. Причина: {reason}'
+      rough:
+        - '⚠️ CCG берёт {name} на карандаш: {count} из {limit}. Статья: {reason}'
+        - '⚠️ {name}, это предупреждение. {count} из {limit}. За что: {reason}'
+    warn_penalty_muted:
+      text: 🔇 {name} набирает {limit} из {limit} варнов и уходит в мут {term}.
+      rough: '⛓ {name} собрал {limit} из {limit}. CCG пакует в Кокурию {term}.'
+    warn_penalty_banned:
+      text: 🚫 {name} набирает {limit} из {limit} варнов и получает бан {term}.
+      rough: '🚷 {name} собрал {limit} из {limit} и вылетает из 20-го района {term}.'
+    warn_penalty_kicked:
+      text: 👢 {name} набирает {limit} из {limit} варнов и удаляется из чата.
+      rough: '🥾 {name} собрал {limit} из {limit}. Пинок под зад, за дверь.'
+    unwarned:
+      text: '✅ {name}: варн снят, осталось {count} из {limit}.'
+      rough: '🧽 С {name} стёрли одну метку CCG, осталось {count} из {limit}.'
+    no_warnings:
+      text: '{name}: варнов нет, снимать нечего.'
+      rough: '{name} чист перед CCG, стирать нечего.'
+    warns_none:
+      text: '{name}: активных варнов нет.'
+      rough: '{name} чист перед CCG.'
+    warns_list:
+      text: |-
+        ⚠️ {name}: варнов {count} из {limit}.
+        {items}
+      rough: |-
+        📋 Досье CCG на {name}: {count} из {limit}.
+        {items}
+    warns_item:
+      text: • {reason} — сгорит {left}
+      rough: '• {reason} — сгорит {left}'
+    warns_item_forever:
+      text: • {reason} — не сгорает
+      rough: '• {reason} — навечно в досье'
+    no_reason:
+      text: без причины
+      rough: без статьи
+    warn_usage:
+      text: |-
+        Варн (или пред) — ответом на сообщение или по @username/id, причина по желанию:
+        варн флуд
+        /warn @username спам
+      rough: |-
+        Кого берём на карандаш? Ответь на сообщение или дай @username/id, статья по желанию:
+        варн флуд
+        /warn @username спам
+    unwarn_usage:
+      text: 'Снять варн — ответом на сообщение («снять варн») или по @username/id: /unwarn @username'
+      rough: 'С кого стираем метку? Ответь «снять варн» на сообщение или дай @username/id: /unwarn @username'
+    warns_usage:
+      text: 'Варны — свои: «варны»; чужие (только админам) — ответом или по @username/id: /warns @username'
+      rough: 'Досье: своё — «варны»; чужое (только админам) — ответом или по @username/id: /warns @username'
+    warn_limit_set:
+      text: ⚙️ Теперь наказание — на {limit}-м варне.
+      rough: '⚙️ Понял. Пакую на {limit}-й метке.'
+    warn_limit_current:
+      text: |-
+        ⚙️ Наказание — на {limit}-м варне.
+        Поменять: «варн лимит 5» или /warn_limit 5 (от {min} до {max}).
+      rough: |-
+        ⚙️ Пакую на {limit}-й метке.
+        Поменять: «варн лимит 5» или /warn_limit 5 (от {min} до {max}).
+    warn_limit_out_of_range:
+      text: Лимит варнов — от {min} до {max}.
+      rough: 'Меток — от {min} до {max}, CCG не резиновая.'
+    warn_penalty_set:
+      text: ⚙️ На лимите варнов теперь {penalty}.
+      rough: '⚙️ Понял. Кто соберёт все метки — получает {penalty}.'
+    warn_penalty_current:
+      text: |-
+        ⚙️ На лимите варнов — {penalty}.
+        Поменять: «варн наказание мут 1ч» или /warn_action ban 1d (мут, бан или кик; без срока — прежний срок).
+      rough: |-
+        ⚙️ Кто собрал все метки — получает {penalty}.
+        Поменять: «варн наказание мут 1ч» или /warn_action ban 1d (мут, бан или кик; без срока — прежний срок).
+    warn_expiry_set:
+      text: ⚙️ Варны теперь сгорают {term}.
+      rough: '⚙️ Понял. Метки сгорают {term}.'
+    warn_expiry_current:
+      text: |-
+        ⚙️ Варны сгорают {term}.
+        Поменять: «варн срок 3д» или /warn_expiry 3d, «навсегда» — не сгорают.
+      rough: |-
+        ⚙️ Метки сгорают {term}.
+        Поменять: «варн срок 3д» или /warn_expiry 3d, «навсегда» — навечно в досье.
+    log_warned:
+      text: '⚠️ «{chat}» · варн {count}/{limit}: {name} (id {id}). Модератор: {moderator}'
+      rough: '⚠️ Рапорт CCG, «{chat}»: метка {count}/{limit} на {name} (id {id}). Выдал: {moderator}'
+    log_warned_for:
+      text: '⚠️ «{chat}» · варн {count}/{limit}: {name} (id {id}). Модератор: {moderator}. Причина: {reason}'
+      rough: '⚠️ Рапорт CCG, «{chat}»: метка {count}/{limit} на {name} (id {id}). Выдал: {moderator}. Статья: {reason}'
+    log_unwarned:
+      text: '✅ «{chat}» · снят варн, осталось {count}/{limit}: {name} (id {id}). Модератор: {moderator}'
+      rough: '🧽 Рапорт CCG, «{chat}»: с {name} (id {id}) стёрли метку, осталось {count}/{limit}. Стёр: {moderator}'
+    log_warn_penalty_muted:
+      text: '🔇 «{chat}» · {limit}/{limit} варнов, мут {term}: {name} (id {id}). Модератор: {moderator}'
+      rough: '⛓ Рапорт CCG, «{chat}»: {name} (id {id}) собрал {limit}/{limit}, Кокурия {term}. Выдал: {moderator}'
+    log_warn_penalty_banned:
+      text: '🚫 «{chat}» · {limit}/{limit} варнов, бан {term}: {name} (id {id}). Модератор: {moderator}'
+      rough: '🚷 Рапорт CCG, «{chat}»: {name} (id {id}) собрал {limit}/{limit}, вылетает {term}. Выдал: {moderator}'
+    log_warn_penalty_kicked:
+      text: '👢 «{chat}» · {limit}/{limit} варнов, кик: {name} (id {id}). Модератор: {moderator}'
+      rough: '🥾 Рапорт CCG, «{chat}»: {name} (id {id}) собрал {limit}/{limit}, за дверью. Выдал: {moderator}'
+    log_warn_limit:
+      text: '⚙️ «{chat}» · наказание теперь на {limit}-м варне. Модератор: {moderator}'
+      rough: '⚙️ Рапорт CCG, «{chat}»: пакуем на {limit}-й метке. Приказ: {moderator}'
+    log_warn_penalty:
+      text: '⚙️ «{chat}» · на лимите варнов теперь {penalty}. Модератор: {moderator}'
+      rough: '⚙️ Рапорт CCG, «{chat}»: за все метки теперь {penalty}. Приказ: {moderator}'
+    log_warn_expiry:
+      text: '⚙️ «{chat}» · варны сгорают {term}. Модератор: {moderator}'
+      rough: '⚙️ Рапорт CCG, «{chat}»: метки сгорают {term}. Приказ: {moderator}'
     mute_expired:
-      - '🔓 {name}, срок в Кокурии вышел. Свободен, но CCG помнит.'
-      - '🔓 {name} отсидел своё. Можешь снова открывать рот.'
-    warn_expired: '🧽 {name}, одна метка CCG выцвела. Осталось {count} из {limit}.'
-    log_mute_expired: '🔓 Рапорт CCG, «{chat}»: {name} (id {id}) отсидел срок в Кокурии'
-    log_ban_expired: '🚪 Рапорт CCG, «{chat}»: срок изгнания {name} (id {id}) вышел, может вернуться по ссылке'
-    log_warn_expired: '🧽 Рапорт CCG, «{chat}»: у {name} (id {id}) выцвела метка, осталось {count}/{limit}'
+      text: 🔊 {name}, срок мута истёк — снова можно писать.
+      rough:
+        - '🔓 {name}, срок в Кокурии вышел. Свободен, но CCG помнит.'
+        - '🔓 {name} отсидел своё. Можешь снова открывать рот.'
+    warn_expired:
+      text: 🕊 {name}, варн сгорел. Осталось {count} из {limit}.
+      rough: '🧽 {name}, одна метка CCG выцвела. Осталось {count} из {limit}.'
+    log_mute_expired:
+      text: '🔊 «{chat}» · мут истёк: {name} (id {id})'
+      rough: '🔓 Рапорт CCG, «{chat}»: {name} (id {id}) отсидел срок в Кокурии'
+    log_ban_expired:
+      text: '✅ «{chat}» · бан истёк: {name} (id {id}) может вернуться по ссылке'
+      rough: '🚪 Рапорт CCG, «{chat}»: срок изгнания {name} (id {id}) вышел, может вернуться по ссылке'
+    log_warn_expired:
+      text: '🕊 «{chat}» · варн сгорел, осталось {count}/{limit}: {name} (id {id})'
+      rough: '🧽 Рапорт CCG, «{chat}»: у {name} (id {id}) выцвела метка, осталось {count}/{limit}'

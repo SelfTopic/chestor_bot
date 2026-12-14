@@ -55,17 +55,17 @@ class DialogService:
         self._stamp = self._files_stamp()
         self._phrases, self._translations = self._load()
 
-    def text(self, line: Line, language: str = BASE_LANGUAGE) -> str:
-        variants = self._variants(line.key, language)
+    def text(self, line: Line, language: str = BASE_LANGUAGE, polite: bool = False) -> str:
+        variants = self._localized(line.key, language).options(polite)
         # Подстановка-фраза раскрывается в свой текст: иначе в сообщение ушёл бы repr Line.
         params = {
-            name: self.text(value, language) if isinstance(value, Line) else value
+            name: self.text(value, language, polite) if isinstance(value, Line) else value
             for name, value in line.params.items()
         }
         return self._random.choice(variants).format_map(params)
 
-    def text_in(self, language: str) -> LineText:
-        return partial(self.text, language=language)
+    def text_in(self, language: str, polite: bool = False) -> LineText:
+        return partial(self.text, language=language, polite=polite)
 
     def gifs(self, line: Line) -> Gifs:
         phrase = self._phrase(line)
@@ -104,14 +104,14 @@ class DialogService:
         self._reload_if_changed()
         return self._phrases[line.key]
 
-    def _variants(self, key: str, language: str) -> tuple[str, ...]:
+    def _localized(self, key: str, language: str) -> Phrase:
         self._reload_if_changed()
         if language != BASE_LANGUAGE:
             for candidate in (language, FALLBACK_LANGUAGE):
                 phrase = self._translations.get(candidate, {}).get(key)
                 if phrase is not None:
-                    return phrase.variants
-        return self._phrases[key].variants
+                    return phrase
+        return self._phrases[key]
 
     def _files_stamp(self) -> tuple[tuple[str, float], ...]:
         paths = [*self._folder.glob("*.yaml"), *self._folder.glob("*/*.yaml")]

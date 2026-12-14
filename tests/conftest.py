@@ -470,7 +470,7 @@ def phrase_texts(line: Line) -> set[str]:
         expanded = [{**params, name: option} for params in expanded for option in options]
     return {
         variant.format_map(params)
-        for variant in texts()[line.key].variants
+        for variant in texts()[line.key].options()
         for params in expanded
     }
 
@@ -512,7 +512,7 @@ def rich_texts(body: dict[str, Any]) -> list[str]:
 def matches_phrase(text: str, key: str) -> bool:
     """Ответ — один из вариантов фразы key при любых значениях подстановок: варианты
     выбираются случайно, поэтому тест не знает, какой именно пришёл."""
-    for variant in texts()[key].variants:
+    for variant in texts()[key].options():
         pattern = "".join(
             re.escape(literal) + (".*?" if field is not None else "")
             for literal, field, _, _ in string.Formatter().parse(variant)

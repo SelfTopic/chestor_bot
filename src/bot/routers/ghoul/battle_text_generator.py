@@ -111,13 +111,9 @@ LOG = Dialogs.fight.log
 
 class BattleTextGenerator:
     def __init__(
-        self, dialog_service: DialogService, language: str = BASE_LANGUAGE
+        self, dialog_service: DialogService, language: str = BASE_LANGUAGE, polite: bool = False
     ) -> None:
-        self._dialog_service = dialog_service
-        self._language = language
-
-    def _text(self, line: Line) -> str:
-        return self._dialog_service.text(line, self._language)
+        self._text = dialog_service.text_in(language, polite)
 
     def _named(self, line: Line, name: str) -> RichLine:
         prefix, marker, suffix = self._text(line).partition(NAME)

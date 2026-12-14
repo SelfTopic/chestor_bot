@@ -25,7 +25,7 @@ class RoastHandler(MessageHandler[AppContext[TextUserMessage]]):
     async def handle(self) -> None:
         message = self.ctx.message
         roast = self.ctx.roast_service
-        if message.chat.type not in GROUP_CHATS:
+        if self.ctx.polite or message.chat.type not in GROUP_CHATS:
             return
 
         replied = message.reply_to_message

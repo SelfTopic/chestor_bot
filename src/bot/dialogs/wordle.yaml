@@ -14,45 +14,83 @@ wordle:
       🎉 Угадал слово <b>{word}</b> за {attempts} {attempts_word}!
       {board}
     lost:
-      - |-
+      text: |-
         😔 Попытки закончились.
         Загаданное слово: <b>{word}</b>
-      - |-
-        😔 Всё, слился.
-        Загаданное слово: <b>{word}</b>
+      rough:
+        - |-
+          😔 Попытки закончились.
+          Загаданное слово: <b>{word}</b>
+        - |-
+          😔 Всё, слился.
+          Загаданное слово: <b>{word}</b>
     miss:
-      - |-
-        {board}
-        Слово <b>{word}</b> — не то.
-        Попытка {used} из {max_attempts}, осталось {left}
-      - |-
-        {board}
-        <b>{word}</b>? Мимо, гений.
-        Попытка {used} из {max_attempts}, осталось {left}
-      - |-
-        {board}
-        <b>{word}</b> — хуйня, думай ещё.
-        Попытка {used} из {max_attempts}, осталось {left}
+      text:
+        - |-
+          {board}
+          Слово <b>{word}</b> не угадано.
+          Попытка {used} из {max_attempts}, осталось {left}
+        - |-
+          {board}
+          <b>{word}</b> — не то слово. Попробуй ещё!
+          Попытка {used} из {max_attempts}, осталось {left}
+      rough:
+        - |-
+          {board}
+          Слово <b>{word}</b> — не то.
+          Попытка {used} из {max_attempts}, осталось {left}
+        - |-
+          {board}
+          <b>{word}</b>? Мимо, гений.
+          Попытка {used} из {max_attempts}, осталось {left}
+        - |-
+          {board}
+          <b>{word}</b> — хуйня, думай ещё.
+          Попытка {used} из {max_attempts}, осталось {left}
   win:
-    - |-
-      🎉 Поздравляю! Слово {word} угадано за {attempts} {attempts_word}!
+    text:
+      - |-
+        🎉 Поздравляю! Слово {word} угадано за {attempts} {attempts_word}!
 
-      💸 CheSton: +{award}
-      Сыграть ещё: /wordle{wiki}
-    - |-
-      🎉 Ебать ты умный. Слово {word} — за {attempts} {attempts_word}!
+        💸 CheSton: +{award}
+        Сыграть ещё: /wordle{wiki}
+      - |-
+        🎉 Отличная игра! Ты угадал слово {word} за {attempts} {attempts_word}.
 
-      💸 CheSton: +{award}
-      Сыграть ещё: /wordle{wiki}
+        💸 CheSton: +{award}
+        Сыграть ещё: /wordle{wiki}
+    rough:
+      - |-
+        🎉 Поздравляю! Слово {word} угадано за {attempts} {attempts_word}!
+
+        💸 CheSton: +{award}
+        Сыграть ещё: /wordle{wiki}
+      - |-
+        🎉 Ебать ты умный. Слово {word} — за {attempts} {attempts_word}!
+
+        💸 CheSton: +{award}
+        Сыграть ещё: /wordle{wiki}
   lose:
-    - |-
-      😔 Не получилось. Загаданное слово: {word}
-      Попробовать ещё раз: /wordle{wiki}
-    - |-
-      😔 Слабак. Загаданное слово: {word}
-      Реванш: /wordle{wiki}
+    text:
+      - |-
+        😔 В этот раз угадать не удалось. Загаданное слово: {word}
+        Попробовать ещё раз: /wordle{wiki}
+      - |-
+        😔 Игра завершена. Загаданное слово: {word}
+        Новая игра: /wordle{wiki}
+    rough:
+      - |-
+        😔 Не получилось. Загаданное слово: {word}
+        Попробовать ещё раз: /wordle{wiki}
+      - |-
+        😔 Слабак. Загаданное слово: {word}
+        Реванш: /wordle{wiki}
   # подставляется в {wiki} выше, поэтому начинается с пустой строки
   wiki_extract: "\n\n📖 {extract}"
   errors:
-    wrong_length: 'Ошибка: Слово должно быть из {length} букв. Считать умеешь?'
-    not_russian: 'Ошибка: Только русские буквы, иностранный агент.'
+    wrong_length:
+      text: Слово должно состоять из {length} букв. Попробуй ещё раз.
+      rough: 'Ошибка: Слово должно быть из {length} букв. Считать умеешь?'
+    not_russian:
+      text: Для этой игры нужны только русские буквы.
+      rough: 'Ошибка: Только русские буквы, иностранный агент.'

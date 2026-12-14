@@ -95,9 +95,14 @@ class ChatRepository(Base):
         assert stored is not None
         return stored
 
-    async def language(self, telegram_id: int) -> Optional[str]:
-        return await self.session.scalar(
-            select(Chat.language).where(Chat.telegram_id == telegram_id)
+    async def reply_settings(self, telegram_id: int) -> tuple[Optional[str], bool]:
+        stmt = select(Chat.language, Chat.polite).where(Chat.telegram_id == telegram_id)
+        row = (await self.session.execute(stmt)).one_or_none()
+        return (None, False) if row is None else (row.language, row.polite)
+
+    async def set_polite(self, telegram_id: int, polite: bool) -> None:
+        await self.session.execute(
+            update(Chat).where(Chat.telegram_id == telegram_id).values(polite=polite)
         )
 
     async def get_chat_by_id(self, chat_id: int) -> Optional[Chat]:

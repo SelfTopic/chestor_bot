@@ -221,6 +221,21 @@ class TestSay:
         assert second["animation"] == "NEW_ID"
         assert telegram.sent == []
 
+    async def test_polite_skips_phrase_gifs(
+        self, feed, telegram, dispatcher_with_gifs, session_factory
+    ):
+        from src.bot.repositories import UserRepository
+
+        async with session_factory() as session:
+            users = UserRepository(session)
+            await users.upsert(telegram_id=42, first_name="Ali")
+            await users.change_data(42, polite=True)
+            await session.commit()
+        await feed(message_update("hello", uid=42), dispatcher_with_gifs)
+        await dispatcher_with_gifs.api.close_session()
+        assert telegram.sent == ["Привет"]
+        assert not telegram.bodies("sendAnimation")
+
     async def test_known_gif_is_sent_without_database(
         self, feed, telegram, dispatcher_with_gifs, session_factory, tmp_path
     ):

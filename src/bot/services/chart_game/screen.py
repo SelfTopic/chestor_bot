@@ -49,6 +49,9 @@ class Shown:
 
 
 class MachineScreen(Protocol):
+    def invalidate_text(self, chat_id: int) -> None:
+        ...
+
     async def show(self, screen: Screen) -> Shown: ...
 
     # Картинки с текстом: имена и подписи на языке чата знает только экран.

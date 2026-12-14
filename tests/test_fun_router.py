@@ -135,7 +135,7 @@ class TestCalculator:
     @pytest.mark.parametrize("text", ["1/0", "5 % 0"])
     async def test_division_by_zero_gets_an_easter_egg(self, send, text):
         (reply,) = await send(text)
-        assert reply in TEXTS["fun.calculator.division_by_zero"].variants
+        assert reply in TEXTS["fun.calculator.division_by_zero"].options()
 
     @pytest.mark.parametrize(
         "text",
@@ -147,7 +147,7 @@ class TestCalculator:
     )
     async def test_too_big_gets_an_easter_egg(self, send, text):
         (reply,) = await send(text)
-        assert reply in TEXTS["fun.calculator.too_big"].variants
+        assert reply in TEXTS["fun.calculator.too_big"].options()
 
 
 def _quote_service(tmp_path, entries: list[dict]) -> QuoteService:

@@ -79,9 +79,64 @@ class LanguagePressHandler(CallbackQueryHandler[AppContext[DataMessageCallbackQu
             await languages.choose_for_user(callback.user.id, language)
             done = Dialogs.language.private_set(language=name)
 
-        await message.edit_text(self.ctx.dialog_service.text(done, language))
+        self.ctx.language = language
+        invalidate_text(self.ctx, message.chat.id)
+        await message.edit_text(self.ctx.text(done))
+        await callback.answer()
+
+
+def invalidate_text(ctx: AppContext[Any], chat_id: int) -> None:
+    if ctx.chart_service.screen is not None:
+        ctx.chart_service.screen.invalidate_text(chat_id)
+
+
+class TonePress(CallbackPayload, prefix="tone"):
+    polite: bool
+
+
+def tone_name(polite: bool) -> Line:
+    return Dialogs.tone.polite() if polite else Dialogs.tone.rough()
+
+
+class ToneHandler(MessageHandler[AppContext[UserMessage]]):
+    query = Command("tone") & HasUser()
+
+    async def handle(self) -> None:
+        message = self.ctx.message
+        if is_group(message.chat) and not await is_admin(self.ctx, message.user.id):
+            await self.ctx.say(Dialogs.tone.admins_only(), reply=True)
+            return
+        board = InlineKeyboard()
+        for polite in (True, False):
+            board.row(button(self.ctx.text(tone_name(polite)), TonePress(polite=polite)))
+        await message.reply(
+            self.ctx.text(Dialogs.tone.choose(tone=tone_name(self.ctx.polite))),
+            reply_markup=board.markup(),
+        )
+
+
+class TonePressHandler(CallbackQueryHandler[AppContext[DataMessageCallbackQuery]]):
+    press = TonePress.filter()
+    query = press & HasMessageCallbackQuery()
+
+    async def handle(self) -> None:
+        callback = self.ctx.callback_query
+        message = callback.message
+        if not isinstance(message, Message) or (
+            not is_group(message.chat) and message.chat.id != callback.user.id
+        ):
+            await callback.answer(self.ctx.text(Dialogs.errors.cannot_process()))
+            return
+        if is_group(message.chat) and not await is_admin(self.ctx, callback.user.id):
+            await callback.answer(self.ctx.text(Dialogs.tone.admins_only()), show_alert=True)
+            return
+        polite = self.press.parse(self.ctx).polite
+        await self.ctx.language_service.set_polite(message.chat.id, polite)
+        self.ctx.polite = polite
+        invalidate_text(self.ctx, message.chat.id)
+        await message.edit_text(self.ctx.text(Dialogs.tone.done(tone=tone_name(polite))))
         await callback.answer()
 
 
 class LanguageRouter(BaseRouter[AppContext]):
-    handlers = (LanguageHandler, LanguagePressHandler)
+    handlers = (LanguageHandler, LanguagePressHandler, ToneHandler, TonePressHandler)

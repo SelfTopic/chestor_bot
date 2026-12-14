@@ -1,8 +1,12 @@
 ghoul:
   not_a_ghoul:
-    - 'You''re not a ghoul, you''re a piece of meat. Write "grow kagune" to become a ghoul.'
-    - 'This command is for ghouls, puny human. Want to join us? "grow kagune".'
-    - 'You''re still human, walking food. Write "grow kagune" and welcome to hell.'
+    text:
+      - This command is available to ghouls. Write "grow kagune" to become a ghoul.
+      - You are still human. Use "grow kagune" to become a ghoul.
+    rough:
+      - 'You''re not a ghoul, you''re a piece of meat. Write "grow kagune" to become a ghoul.'
+      - 'This command is for ghouls, puny human. Want to join us? "grow kagune".'
+      - 'You''re still human, walking food. Write "grow kagune" and welcome to hell.'
   rich_profile:
     title: 👤 Profile of {danger_rank}-rank ghoul {name}
     kagune_types: 👁‍🗨 Kagune types - strength
@@ -25,18 +29,30 @@ ghoul:
     kakuja_no: 'No'
     deaths: '☠️ Deaths: {count}'
   new:
-    - |-
-      🐣 The birth of a ghoul is joy for some and grief for others. Yours will bring nothing but grief, it seems.
+    text:
+      - '🐣 Congratulations, {name}! You are now a ghoul. Your kagune: {kagune_type}.'
+      - 🩸 Welcome to the world of ghouls, {name}! Your first kagune is {kagune_type}.
+    rough:
+      - |-
+        🐣 The birth of a ghoul is joy for some and grief for others. Yours will bring nothing but grief, it seems.
 
-      {name}, from now on you're a ghoul. Your kagune: {kagune_type}.
-    - '🩸 {name}, congrats: now you eat people. Your kagune: {kagune_type}. Coffee at Anteiku, people wherever you catch them.'
-    - '🐣 Welcome to the food chain, {name}. You''re not human anymore, you''re a ghoul. Kagune: {kagune_type}.'
+        {name}, from now on you're a ghoul. Your kagune: {kagune_type}.
+      - '🩸 {name}, congrats: now you eat people. Your kagune: {kagune_type}. Coffee at Anteiku, people wherever you catch
+        them.'
+      - '🐣 Welcome to the food chain, {name}. You''re not human anymore, you''re a ghoul. Kagune: {kagune_type}.'
   reborn:
-    - |-
-      🐣 Wow, you're a ghoul now… Again. New kagune: {kagune_type}.
+    text:
+      - |-
+        🐣 You have been reborn! New kagune: {kagune_type}.
 
-      Everything else starts from scratch.
-    - '🐣 Risen from the dead like a fucking phoenix. New kagune: {kagune_type}. Fuck your past life.'
+        Everything else starts from scratch.
+      - '🐣 A new life as a ghoul begins. Your kagune: {kagune_type}. Your progress starts over.'
+    rough:
+      - |-
+        🐣 Wow, you're a ghoul now… Again. New kagune: {kagune_type}.
+
+        Everything else starts from scratch.
+      - '🐣 Risen from the dead like a fucking phoenix. New kagune: {kagune_type}. Fuck your past life.'
   profile: |-
     👤 Profile of {danger_rank}-rank ghoul {name}
 
@@ -60,21 +76,36 @@ ghoul:
     ⚔️ Total fights: {total_battles} ({wins} wins / {losses} losses)
     👹 Mob fights: {mob_battles} ({mob_wins} wins / {mob_losses} losses)
     🧬 Kakuja: {is_kakuja}
-  dead_profile: |-
-    💀 {name} is dead.
+  dead_profile:
+    text: |-
+      💀 {name}’s character has died.
 
-    Level: dead
-    Hunger: dead
-    RC cells: dead
-    Kagune: dead
-    Stats: dead
+      Level: unavailable
+      Hunger: unavailable
+      RC cells: unavailable
+      Kagune: unavailable
+      Stats: unavailable
 
-    To start over, write "grow kagune".
+      To start over, write "grow kagune".
+    rough: |-
+      💀 {name} is dead.
+
+      Level: dead
+      Hunger: dead
+      RC cells: dead
+      Kagune: dead
+      Stats: dead
+
+      To start over, write "grow kagune".
   dead:
-    - '💀 You''re dead, what exactly are you trying to use?'
-    - '💀 The dead don''t drink coffee, snap or fight. Want back in? "grow kagune".'
-    - '💀 You''re a corpse, buddy. You can come back: "grow kagune".'
-    - '💀 Rest in peace, dickhead. Or be reborn: "grow kagune".'
+    text:
+      - 💀 Your character has died. Write "grow kagune" to be reborn.
+      - 💀 This action is unavailable to a dead character. Use "grow kagune" to be reborn.
+    rough:
+      - '💀 You''re dead, what exactly are you trying to use?'
+      - '💀 The dead don''t drink coffee, snap or fight. Want back in? "grow kagune".'
+      - '💀 You''re a corpse, buddy. You can come back: "grow kagune".'
+      - '💀 Rest in peace, dickhead. Or be reborn: "grow kagune".'
 kagune:
   guide:
     general_title: 📖 Kagune basics
@@ -127,32 +158,52 @@ kagune:
       row: '{kagune} (strength {strength}) - {price} CheSton'
       button: '{kagune} - {price} CheSton'
     done:
-      - |-
-        ✅ You upgraded your kagune.
+      text:
+        - |-
+          ✅ Your kagune has been upgraded.
 
-        💪 Kagune strength: {kagune_strength}
-        💸 CheSton: -{money}
+          💪 Kagune strength: {kagune_strength}
+          💸 CheSton: -{money}
 
-        🕰 Next try in 10 minutes.
-      - |-
-        ✅ Your kagune got thicker. I mean stronger.
+          🕰 Next attempt in 10 minutes.
+        - |-
+          ✅ Upgrade complete!
 
-        💪 Kagune strength: {kagune_strength}
-        💸 CheSton: -{money}
+          💪 Kagune strength: {kagune_strength}
+          💸 CheSton: -{money}
 
-        🕰 Next try in 10 minutes.
-      - |-
-        ✅ RC cells poured in, kagune leveled up.
+          🕰 You can upgrade again in 10 minutes.
+      rough:
+        - |-
+          ✅ You upgraded your kagune.
 
-        💪 Kagune strength: {kagune_strength}
-        💸 CheSton: -{money}
+          💪 Kagune strength: {kagune_strength}
+          💸 CheSton: -{money}
 
-        🕰 Next try in 10 minutes.
+          🕰 Next try in 10 minutes.
+        - |-
+          ✅ Your kagune got thicker. I mean stronger.
+
+          💪 Kagune strength: {kagune_strength}
+          💸 CheSton: -{money}
+
+          🕰 Next try in 10 minutes.
+        - |-
+          ✅ RC cells poured in, kagune leveled up.
+
+          💪 Kagune strength: {kagune_strength}
+          💸 CheSton: -{money}
+
+          🕰 Next try in 10 minutes.
     cooldown:
-      - Get the fuck out of here, dumbass. And don't come back for ⏳ {minutes} min {seconds} s
-      - Your kagune hasn't grown back since last time. ⏳ {minutes} min {seconds} s
-      - RC cells aren't infinite, moron. ⏳ {minutes} min {seconds} s
-      - Want your kagune to fall the fuck off? Wait. ⏳ {minutes} min {seconds} s
+      text:
+        - Your kagune is still recovering from the upgrade. ⏳ {minutes} min {seconds} s
+        - The next upgrade is available in ⏳ {minutes} min {seconds} s
+      rough:
+        - Get the fuck out of here, dumbass. And don't come back for ⏳ {minutes} min {seconds} s
+        - Your kagune hasn't grown back since last time. ⏳ {minutes} min {seconds} s
+        - RC cells aren't infinite, moron. ⏳ {minutes} min {seconds} s
+        - Want your kagune to fall the fuck off? Wait. ⏳ {minutes} min {seconds} s
   evolution:
     title: 🧬 Evolution
     column_type: Type
@@ -178,130 +229,217 @@ kagune:
       💸 -{cheston} CheSton, 🧫 -{rc} RC
 snap:
   done:
-    - |-
-      🫰 Crack! One more finger waiting to heal.
+    text:
+      - |-
+        🫰 Snap counted!
 
-      🦴 Fingers broken: {count}
-      💸 CheSton: +{money}
+        🦴 Fingers broken: {count}
+        💸 CheSton: +{money}
 
-      🕰 Next crunch in 10 minutes.
-    - |-
-      🫰 A thousand minus seven? Fuck counting, just break it.
+        🕰 Next snap in 10 minutes.
+      - |-
+        🫰 Another snap, another reward.
 
-      🦴 Fingers broken: {count}
-      💸 CheSton: +{money}
+        🦴 Fingers broken: {count}
+        💸 CheSton: +{money}
 
-      🕰 Next crunch in 10 minutes.
-    - |-
-      🫰 Snap, and the finger's fucked. Hurts? Who gives a shit.
+        🕰 Next snap in 10 minutes.
+      - |-
+        🫰 1000−7. Snap complete.
 
-      🦴 Fingers broken: {count}
-      💸 CheSton: +{money}
+        🦴 Fingers broken: {count}
+        💸 CheSton: +{money}
 
-      🕰 Next crunch in 10 minutes.
-    - |-
-      🫰 Jason would be proud of you, asshole. Minus one finger.
+        🕰 Next snap in 10 minutes.
+    rough:
+      - |-
+        🫰 Crack! One more finger waiting to heal.
 
-      🦴 Fingers broken: {count}
-      💸 CheSton: +{money}
+        🦴 Fingers broken: {count}
+        💸 CheSton: +{money}
 
-      🕰 Next crunch in 10 minutes.
+        🕰 Next crunch in 10 minutes.
+      - |-
+        🫰 A thousand minus seven? Fuck counting, just break it.
+
+        🦴 Fingers broken: {count}
+        💸 CheSton: +{money}
+
+        🕰 Next crunch in 10 minutes.
+      - |-
+        🫰 Snap, and the finger's fucked. Hurts? Who gives a shit.
+
+        🦴 Fingers broken: {count}
+        💸 CheSton: +{money}
+
+        🕰 Next crunch in 10 minutes.
+      - |-
+        🫰 Jason would be proud of you, asshole. Minus one finger.
+
+        🦴 Fingers broken: {count}
+        💸 CheSton: +{money}
+
+        🕰 Next crunch in 10 minutes.
   cooldown:
-    - No fucking snap for you. Your fingers haven't healed yet. ⏳ {minutes} min {seconds} s
-    - What are you gonna break, they're still dangling, dumbass. ⏳ {minutes} min {seconds} s
-    - Nothing left to break, it's all broken already. Regenerate, moron. ⏳ {minutes} min {seconds} s
-    - Even Jason took breaks. ⏳ {minutes} min {seconds} s
-    - Your fingers are recharging, and you can go fuck yourself. ⏳ {minutes} min {seconds} s
+    text:
+      - Your fingers are still healing. ⏳ {minutes} min {seconds} s
+      - The next snap is available in ⏳ {minutes} min {seconds} s
+    rough:
+      - No fucking snap for you. Your fingers haven't healed yet. ⏳ {minutes} min {seconds} s
+      - What are you gonna break, they're still dangling, dumbass. ⏳ {minutes} min {seconds} s
+      - Nothing left to break, it's all broken already. Regenerate, moron. ⏳ {minutes} min {seconds} s
+      - Even Jason took breaks. ⏳ {minutes} min {seconds} s
+      - Your fingers are recharging, and you can go fuck yourself. ⏳ {minutes} min {seconds} s
 coffee:
   done:
-    - |-
-      ☕️ You drank a cup of coffee.
+    text:
+      - |-
+        ☕️ You drank a cup of coffee.
 
-      💸 CheSton: +{money}
-      ☕️ Total cups: {count}
+        💸 CheSton: +{money}
+        ☕️ Total cups: {count}
 
-      🕰 Next cup in 30 minutes at the earliest.
-    - |-
-      ☕️ The only thing a ghoul can swallow without puking. Enjoy.
+        🕰 Next cup in 30 minutes at the earliest.
+      - |-
+        ☕️ Coffee at Anteiku. Enjoy!
 
-      💸 CheSton: +{money}
-      ☕️ Total cups: {count}
+        💸 CheSton: +{money}
+        ☕️ Total cups: {count}
 
-      🕰 Next cup in 30 minutes at the earliest.
-    - |-
-      ☕️ Anteiku pours, you drink. Black as your future.
+        🕰 Next cup in 30 minutes at the earliest.
+    rough:
+      - |-
+        ☕️ You drank a cup of coffee.
 
-      💸 CheSton: +{money}
-      ☕️ Total cups: {count}
+        💸 CheSton: +{money}
+        ☕️ Total cups: {count}
 
-      🕰 Next cup in 30 minutes at the earliest.
-    - |-
-      ☕️ One sip and you're almost human. Almost.
+        🕰 Next cup in 30 minutes at the earliest.
+      - |-
+        ☕️ The only thing a ghoul can swallow without puking. Enjoy.
 
-      💸 CheSton: +{money}
-      ☕️ Total cups: {count}
+        💸 CheSton: +{money}
+        ☕️ Total cups: {count}
 
-      🕰 Next cup in 30 minutes at the earliest.
+        🕰 Next cup in 30 minutes at the earliest.
+      - |-
+        ☕️ Anteiku pours, you drink. Black as your future.
+
+        💸 CheSton: +{money}
+        ☕️ Total cups: {count}
+
+        🕰 Next cup in 30 minutes at the earliest.
+      - |-
+        ☕️ One sip and you're almost human. Almost.
+
+        💸 CheSton: +{money}
+        ☕️ Total cups: {count}
+
+        🕰 Next cup in 30 minutes at the earliest.
   cooldown:
-    - You dumb son of a bitch, you overdosed on coffee. ⏳ {hours} h {minutes} min {seconds} s
-    - Coffee is already leaking out of your ears, dumbass. ⏳ {hours} h {minutes} min {seconds} s
-    - Anteiku is closed for you. Fuck off for ⏳ {hours} h {minutes} min {seconds} s
-    - Your heart is already pounding like crazy, coffee junkie. ⏳ {hours} h {minutes} min {seconds} s
+    text:
+      - It is not time for another cup yet. ⏳ {hours} h {minutes} min {seconds} s
+      - Your next coffee is available in ⏳ {hours} h {minutes} min {seconds} s
+    rough:
+      - You dumb son of a bitch, you overdosed on coffee. ⏳ {hours} h {minutes} min {seconds} s
+      - Coffee is already leaking out of your ears, dumbass. ⏳ {hours} h {minutes} min {seconds} s
+      - Anteiku is closed for you. Fuck off for ⏳ {hours} h {minutes} min {seconds} s
+      - Your heart is already pounding like crazy, coffee junkie. ⏳ {hours} h {minutes} min {seconds} s
   snap_limit:
-    - No free coffee for losers. You don't have a hundred broken fingers yet.
-    - Coffee is for those who broke a hundred fingers. You're still biting your nails.
-    - A hundred broken fingers first, then coffee. Go snap, loser.
+    text: Coffee becomes available after 100 broken fingers. Keep snapping!
+    rough:
+      - No free coffee for losers. You don't have a hundred broken fingers yet.
+      - Coffee is for those who broke a hundred fingers. You're still biting your nails.
+      - A hundred broken fingers first, then coffee. Go snap, loser.
 eat_human:
   ambush:
     started:
-      - '🐺 While you were sneaking up on your prey, another ghoul jumped out of the dark. It''s hungry too. Time to fight!'
-      - '🐺 This human already has an owner: another ghoul. Take it by force!'
-      - '🐺 Bad luck: another ghoul is already drooling over your human. Kill it!'
+      text:
+        - 🐺 Another ghoul is after the same prey. A battle awaits!
+        - 🐺 A rival ghoul has appeared during the hunt. Get ready for a battle.
+      rough:
+        - '🐺 While you were sneaking up on your prey, another ghoul jumped out of the dark. It''s hungry too. Time to fight!'
+        - '🐺 This human already has an owner: another ghoul. Take it by force!'
+        - '🐺 Bad luck: another ghoul is already drooling over your human. Kill it!'
     won:
-      - |-
-        {rewards}
+      text:
+        - |-
+          {rewards}
 
-        🍽 The rival is down, the human is yours.
-      - |-
-        {rewards}
+          🍽 You defeated the rival. The hunt was successful.
+        - |-
+          {rewards}
 
-        🍽 Fuck the competition, human in the mouth.
+          🍽 Victory! The prey is yours.
+      rough:
+        - |-
+          {rewards}
+
+          🍽 The rival is down, the human is yours.
+        - |-
+          {rewards}
+
+          🍽 Fuck the competition, human in the mouth.
     lost:
-      - '💀 The ghoul was stronger and got the human. You get jack shit.'
-      - '💀 You got beaten up and they ate your lunch. Shameful.'
+      text:
+        - 💀 The rival was stronger and claimed the prey.
+        - 💀 You lost the battle. The hunt was unsuccessful this time.
+      rough:
+        - '💀 The ghoul was stronger and got the human. You get jack shit.'
+        - '💀 You got beaten up and they ate your lunch. Shameful.'
     draw:
-      - '🤝 A draw: while you two were fighting, the human ran the fuck away.'
-      - '🤝 A draw. The prey escaped in the chaos, no meal for you.'
+      text: 🤝 A draw. The prey escaped during the battle.
+      rough:
+        - '🤝 A draw: while you two were fighting, the human ran the fuck away.'
+        - '🤝 A draw. The prey escaped in the chaos, no meal for you.'
   done:
-    - |-
-      🍽 You devoured a human.
+    text:
+      - |-
+        🍽 You ate a human and restored satiety.
 
-      🍖 Hunger: +{restored}%, now {hunger}%
-      🥩 Humans eaten: {count}
-    - |-
-      🍽 Crunch, crunch. There was a human, now there isn't.
+        🍖 Hunger: +{restored}%, now {hunger}%
+        🥩 Humans eaten: {count}
+      - |-
+        🍽 The hunt is complete. Your hunger has eased.
 
-      🍖 Hunger: +{restored}%, now {hunger}%
-      🥩 Humans eaten: {count}
-    - |-
-      🍽 Devoured. Even gnawed the bones, you pig.
+        🍖 Hunger: +{restored}%, now {hunger}%
+        🥩 Humans eaten: {count}
+    rough:
+      - |-
+        🍽 You devoured a human.
 
-      🍖 Hunger: +{restored}%, now {hunger}%
-      🥩 Humans eaten: {count}
-    - |-
-      🍽 Fresh meat, tasty screams.
+        🍖 Hunger: +{restored}%, now {hunger}%
+        🥩 Humans eaten: {count}
+      - |-
+        🍽 Crunch, crunch. There was a human, now there isn't.
 
-      🍖 Hunger: +{restored}%, now {hunger}%
-      🥩 Humans eaten: {count}
+        🍖 Hunger: +{restored}%, now {hunger}%
+        🥩 Humans eaten: {count}
+      - |-
+        🍽 Devoured. Even gnawed the bones, you pig.
+
+        🍖 Hunger: +{restored}%, now {hunger}%
+        🥩 Humans eaten: {count}
+      - |-
+        🍽 Fresh meat, tasty screams.
+
+        🍖 Hunger: +{restored}%, now {hunger}%
+        🥩 Humans eaten: {count}
   cooldown:
-    - Aren't you eating a bit too fucking much? ⏳ {hours} h {minutes} min {seconds} s
-    - You just ate a human, you fat bastard. Digest it. ⏳ {hours} h {minutes} min {seconds} s
-    - People aren't infinite, glutton. ⏳ {hours} h {minutes} min {seconds} s
+    text:
+      - You need to wait a while after the hunt. ⏳ {hours} h {minutes} min {seconds} s
+      - The next hunt is available in ⏳ {hours} h {minutes} min {seconds} s
+    rough:
+      - Aren't you eating a bit too fucking much? ⏳ {hours} h {minutes} min {seconds} s
+      - You just ate a human, you fat bastard. Digest it. ⏳ {hours} h {minutes} min {seconds} s
+      - People aren't infinite, glutton. ⏳ {hours} h {minutes} min {seconds} s
 status:
   healthy: 'Already fully healthy. Go fight.'
   no_regen: At the current regeneration rate, your health won't recover by itself.
   until_healthy: 'Until full health: {duration}'
-  starved: 'Hunger is already at zero. Eat, now.'
+  starved:
+    text: Hunger has reached zero. Restore your satiety as soon as possible.
+    rough: 'Hunger is already at zero. Eat, now.'
   until_starved: 'Until starvation: {duration}'
   regen: |-
     ❤️ Health: {health}/{max_health}
@@ -380,9 +518,13 @@ fight:
     hp_regen: '{hp} (+{healed} regeneration)'
     hp_weak_regen: '{hp} (barely helped)'
   not_ready:
-    - '🩸 You''re barely alive: {health} HP, and a fight needs at least {threshold}. Rest up.'
-    - '🩸 With {health} HP you only belong in a coffin. A fight needs {threshold}: regenerate.'
-    - '🩸 The wind will blow you away: {health} HP out of the {threshold} needed. Go eat and heal, weakling.'
+    text:
+      - 🩸 You need at least {threshold} HP to fight. You currently have {health} HP. Wait for your health to recover.
+      - '🩸 Not enough health to fight yet: {health} HP out of the required {threshold}.'
+    rough:
+      - '🩸 You''re barely alive: {health} HP, and a fight needs at least {threshold}. Rest up.'
+      - '🩸 With {health} HP you only belong in a coffin. A fight needs {threshold}: regenerate.'
+      - '🩸 The wind will blow you away: {health} HP out of the {threshold} needed. Go eat and heal, weakling.'
   summary: |-
     ⚔️ Fight
 
@@ -409,46 +551,84 @@ notify:
     📈 Stat upgrade limits raised:
     {stat_changes}
   health_full:
-    - '❤️ Your health is fully restored! Go back to fighting everyone.'
-    - '❤️ Health at max. Go beat the shit out of somebody.'
+    text:
+      - ❤️ Your health is fully restored!
+      - ❤️ Your health is back to its maximum.
+    rough:
+      - '❤️ Your health is fully restored! Go back to fighting everyone.'
+      - '❤️ Health at max. Go beat the shit out of somebody.'
   hunger:
-    - '🍖 Hunger dropped to {threshold}%. Don''t forget to eat or you''ll die.'
-    - '🍖 Hunger {threshold}%. Your guts are growling, go eat a human.'
-  death: |-
-    💀 Congrats, you {cause}.
+    text:
+      - 🍖 Hunger has dropped to {threshold}%. Remember to restore your satiety.
+      - 🍖 Hunger is at {threshold}%. It’s time to restore your satiety.
+    rough:
+      - '🍖 Hunger dropped to {threshold}%. Don''t forget to eat or you''ll die.'
+      - '🍖 Hunger {threshold}%. Your guts are growling, go eat a human.'
+  death:
+    text: |-
+      💀 Your character has died: you {cause}.
 
-    📈 Level at death: {level}
-    ♦️ RC cells earned in this life: {lifetime_rc_earned}
+      📈 Level at death: {level}
+      ♦️ RC cells earned in this life: {lifetime_rc_earned}
 
-    Watch your hunger and don't pick fights with everyone - better luck next time.
+      Next time, keep an eye on hunger and health before battles.
 
-    To start over, write "grow kagune".
+      To start over, write "grow kagune".
+    rough: |-
+      💀 Congrats, you {cause}.
+
+      📈 Level at death: {level}
+      ♦️ RC cells earned in this life: {lifetime_rc_earned}
+
+      Watch your hunger and don't pick fights with everyone - better luck next time.
+
+      To start over, write "grow kagune".
 mob:
   busy:
-    - 'You''re already in a fight, dumbass. Finish one first.'
-    - 'Two fights at once? You''re not Kaneki. Finish the current one.'
-    - 'You''re busy with another fight, where are you going.'
+    text:
+      - You are already in a battle. Wait for it to finish.
+      - Please finish the current battle first.
+    rough:
+      - 'You''re already in a fight, dumbass. Finish one first.'
+      - 'Two fights at once? You''re not Kaneki. Finish the current one.'
+      - 'You''re busy with another fight, where are you going.'
   cooldown:
-    - Too soon, you just fought a mob. ⏳ {minutes} min {seconds} s
-    - Cool down, you fucking berserker. ⏳ {minutes} min {seconds} s
-    - The corpses from the last fight haven't been cleaned up yet. ⏳ {minutes} min {seconds} s
-    - The mobs ran away at the sight of you. Wait till they come back. ⏳ {minutes} min {seconds} s
+    text:
+      - You fought a mob recently. ⏳ {minutes} min {seconds} s
+      - The next mob battle is available in ⏳ {minutes} min {seconds} s
+    rough:
+      - Too soon, you just fought a mob. ⏳ {minutes} min {seconds} s
+      - Cool down, you fucking berserker. ⏳ {minutes} min {seconds} s
+      - The corpses from the last fight haven't been cleaned up yet. ⏳ {minutes} min {seconds} s
+      - The mobs ran away at the sight of you. Wait till they come back. ⏳ {minutes} min {seconds} s
   rewards: |-
     📈 XP: +{progress}%
     💸 CheSton: +{cheston}
   rc_found:
-    - '♦️ Found {rc} more RC cells in the mob''s guts.'
-    - '♦️ Searched the corpse: +{rc} RC cells.'
-    - '♦️ Dug out {rc} RC cells as a bonus.'
+    text:
+      - ♦️ You found {rc} more RC cells after the battle.
+      - '♦️ Additional reward: {rc} RC cells.'
+    rough:
+      - '♦️ Found {rc} more RC cells in the mob''s guts.'
+      - '♦️ Searched the corpse: +{rc} RC cells.'
+      - '♦️ Dug out {rc} RC cells as a bonus.'
   lost:
-    - '💀 The mob beat the shit out of you. Shameful.'
-    - '💀 Lost to a mob. A fucking mob.'
-    - '💀 You got taken apart for scrap. Go regenerate, asshole.'
-    - '💀 The mob was stronger. And you were weaker. Makes sense.'
+    text:
+      - 💀 The mob was stronger. Recover your health before the next fight.
+      - 💀 Battle lost. Good luck next time!
+    rough:
+      - '💀 The mob beat the shit out of you. Shameful.'
+      - '💀 Lost to a mob. A fucking mob.'
+      - '💀 You got taken apart for scrap. Go regenerate, asshole.'
+      - '💀 The mob was stronger. And you were weaker. Makes sense.'
   draw:
-    - '🤝 A draw: you went your separate ways like two roosters after a fight.'
-    - '🤝 A draw. Nobody ate anybody, boring.'
-    - '🤝 A draw: you''re about equally strong. Equally shit.'
+    text:
+      - 🤝 The battle ended in a draw.
+      - 🤝 You were evenly matched. A draw.
+    rough:
+      - '🤝 A draw: you went your separate ways like two roosters after a fight.'
+      - '🤝 A draw. Nobody ate anybody, boring.'
+      - '🤝 A draw: you''re about equally strong. Equally shit.'
   summary: |-
     {outcome}
     📊 Mob fights: {total} ({wins} wins / {losses} losses)
@@ -458,28 +638,49 @@ quiz:
     Your choice: {choice}
     {status}
   correct:
-    - |-
-      Status: correct
+    text:
+      - |-
+        Status: correct
 
-      💸 CheSton: +{award}
-      🔥 Streak: {streak} (×{multiplier}). Keep going within {minutes} min or it burns out.
-    - |-
-      Status: correct, smartass
+        💸 CheSton: +{award}
+        🔥 Streak: {streak} (×{multiplier}). Continue within {minutes} min to keep it.
+      - |-
+        Status: correct! Great answer.
 
-      💸 CheSton: +{award}
-      🔥 Streak: {streak} (×{multiplier}). Keep going within {minutes} min or it burns out.
+        💸 CheSton: +{award}
+        🔥 Streak: {streak} (×{multiplier}). Continue within {minutes} min to keep it.
+    rough:
+      - |-
+        Status: correct
+
+        💸 CheSton: +{award}
+        🔥 Streak: {streak} (×{multiplier}). Keep going within {minutes} min or it burns out.
+      - |-
+        Status: correct, smartass
+
+        💸 CheSton: +{award}
+        🔥 Streak: {streak} (×{multiplier}). Keep going within {minutes} min or it burns out.
   wrong:
-    - 'Status: wrong'
-    - 'Status: wrong, go rewatch the anime'
+    text:
+      - 'Status: incorrect'
+      - 'Status: incorrect. Good luck next time!'
+    rough:
+      - 'Status: wrong'
+      - 'Status: wrong, go rewatch the anime'
   wrong_streak:
-    - |-
-      Status: wrong
+    text: |-
+      Status: incorrect
 
-      💔 Your streak of {streak} is over.
-    - |-
-      Status: wrong, go rewatch the anime
+      💔 Your streak of {streak} has ended. You can start a new one.
+    rough:
+      - |-
+        Status: wrong
 
-      💔 Your streak of {streak} is over.
+        💔 Your streak of {streak} is over.
+      - |-
+        Status: wrong, go rewatch the anime
+
+        💔 Your streak of {streak} is over.
   streak_broken: '⌛ Your streak of {streak} is broken: you didn''t continue within 5 minutes.'
   streak_expired: '⌛ Your streak of {streak} burned out: you didn''t continue in time.'
   play_again: 'Another question'
@@ -500,20 +701,30 @@ stats:
   private_only_action: This action is only available in a private chat.
   limit: 'This stat is maxed out. Level up.'
   no_money:
-    - 'Insufficient funds'
-    - 'No money, hobo'
+    text: Insufficient funds.
+    rough:
+      - 'Insufficient funds'
+      - 'No money, hobo'
   bought: 'Upgraded {stat} +{count}. Spent: {price}'
 tops:
   not_a_number:
-    - '🔢 Put a number after "top", genius.'
-    - '🔢 A number, for fuck''s sake. A number.'
+    text: 🔢 Enter a number after "top".
+    rough:
+      - '🔢 Put a number after "top", genius.'
+      - '🔢 A number, for fuck''s sake. A number.'
   out_of_range:
-    - '🔢 From 1 to 50. No more, no less.'
-    - '🔢 A top goes from 1 to 50, smartass.'
+    text: 🔢 Enter a number from 1 to 50.
+    rough:
+      - '🔢 From 1 to 50. No more, no less.'
+      - '🔢 A top goes from 1 to 50, smartass.'
   empty:
-    - 'There''s no fucking top, imagine that.'
-    - 'The top is empty. Be the first, loser.'
-    - 'It''s empty here, just like your head.'
+    text:
+      - There are no players on this leaderboard yet.
+      - The leaderboard is empty. You could be the first!
+    rough:
+      - 'There''s no fucking top, imagine that.'
+      - 'The top is empty. Be the first, loser.'
+      - 'It''s empty here, just like your head.'
   unknown_name: Unknown
   list: |-
     {title}
@@ -534,35 +745,55 @@ duel:
   usage: Challenge someone by replying to their message, or "duel @username" / "duel <id>".
   user_not_found: 'User not found: {target}'
   invite:
-    - |-
-      ⚔️ {initiator} challenges {target} to a duel!
-      The fight starts when BOTH confirm.
-    - |-
-      ⚔️ {initiator} throws the gauntlet in {target}'s fucking face!
-      The fight starts when BOTH confirm.
-    - |-
-      ⚔️ {initiator} wants to beat the shit out of {target}.
-      The fight starts when BOTH confirm.
+    text:
+      - |-
+        ⚔️ {initiator} challenges {target} to a duel!
+        The battle will begin once both players confirm.
+      - |-
+        ⚔️ {initiator} invites {target} to a duel.
+        Both players must agree before it begins.
+    rough:
+      - |-
+        ⚔️ {initiator} challenges {target} to a duel!
+        The fight starts when BOTH confirm.
+      - |-
+        ⚔️ {initiator} throws the gauntlet in {target}'s fucking face!
+        The fight starts when BOTH confirm.
+      - |-
+        ⚔️ {initiator} wants to beat the shit out of {target}.
+        The fight starts when BOTH confirm.
   stale: No longer valid.
   accepted: Accepted!
   not_your_button:
-    - 'That''s not your button.'
-    - 'Hands off, that''s not your button.'
-    - 'Back off, that''s not for you.'
+    text: This button is intended for another participant.
+    rough:
+      - 'That''s not your button.'
+      - 'Hands off, that''s not your button.'
+      - 'Back off, that''s not for you.'
   refusals:
     self_duel:
-      - 'You can''t challenge yourself to a duel.'
-      - 'Fight yourself? Go see a psychiatrist.'
-      - 'Fight yourself in the bathroom.'
+      text: You cannot challenge yourself to a duel.
+      rough:
+        - 'You can''t challenge yourself to a duel.'
+        - 'Fight yourself? Go see a psychiatrist.'
+        - 'Fight yourself in the bathroom.'
     spouses:
-      - '💍 You''re in the same family. Spouses don''t fight, at least not in duels.'
-      - '💍 That''s your spouse. Settle family drama without kagune.'
+      text: 💍 You are in the same family, so you cannot duel each other.
+      rough:
+        - '💍 You''re in the same family. Spouses don''t fight, at least not in duels.'
+        - '💍 That''s your spouse. Settle family drama without kagune.'
     not_registered: One of the fighters isn't registered.
     initiator_no_private_chat: You need to write to the bot in private once (/start will do), or some fight messages can't be delivered.
     target_no_private_chat: Your opponent needs to write to the bot in private once (/start will do), or some fight messages can't be delivered.
-    initiator_no_ghoul: 'You don''t have a ghoul yet. "grow kagune" first, meat.'
-    target_no_ghoul: 'Your opponent is still human. Humans get eaten, not challenged to duels.'
-    dead: '💀 One of the fighters is dead. You don''t fight corpses.'
+    initiator_no_ghoul:
+      text: You do not have a ghoul yet. Write "grow kagune" first.
+      rough: 'You don''t have a ghoul yet. "grow kagune" first, meat.'
+    target_no_ghoul:
+      text: Your opponent is still human. Duels are available only to ghouls.
+      rough: 'Your opponent is still human. Humans get eaten, not challenged to duels.'
+    dead:
+      text: 💀 One of the participants has died, so the duel is unavailable.
+      rough: '💀 One of the fighters is dead. You don''t fight corpses.'
     not_combat_ready: 'One of the fighters can''t fight: {health} HP (needs at least {threshold}).'
     busy:
       - 'One of the fighters is already busy with another fight.'
@@ -586,68 +817,111 @@ duel:
     both_confirmed: Both confirmed!
     waiting_favored: ⚔️ Both agreed! Waiting for the stronger side to decide.
     timeout:
-      - '⌛ Time to agree is up: the duel is cancelled.'
-      - '⌛ Somebody chickened out. The duel is cancelled.'
+      text: ⌛ The confirmation period has expired. The duel is cancelled.
+      rough:
+        - '⌛ Time to agree is up: the duel is cancelled.'
+        - '⌛ Somebody chickened out. The duel is cancelled.'
   fora:
     question:
-      - 'You''re much stronger than your opponent. Fight for real or give a handicap?'
-      - 'You''re way stronger. Crush them for real or give this weakling a handicap?'
+      text: You are significantly stronger than your opponent. Fight at full strength or give them a handicap?
+      rough:
+        - 'You''re much stronger than your opponent. Fight for real or give a handicap?'
+        - 'You''re way stronger. Crush them for real or give this weakling a handicap?'
     starting: Decision made, the fight begins.
   outcome:
     robbed:
-      - '💰 {winner} robbed {loser} and took {amount} CheSton!'
-      - '💰 {winner} shook {amount} CheSton out of {loser}. Pockets turned inside out.'
+      text: 💰 {winner} robbed {loser} and received {amount} CheSton.
+      rough:
+        - '💰 {winner} robbed {loser} and took {amount} CheSton!'
+        - '💰 {winner} shook {amount} CheSton out of {loser}. Pockets turned inside out.'
     robbed_nothing:
-      - '💰 {winner} tried to rob {loser}, but they turned out to be a fucking bum: nothing to take.'
-      - '💰 {winner} searched {loser}: empty. This brokie couldn''t even afford to get robbed.'
+      text: 💰 {winner} tried to rob {loser}, but there were no funds to take.
+      rough:
+        - '💰 {winner} tried to rob {loser}, but they turned out to be a fucking bum: nothing to take.'
+        - '💰 {winner} searched {loser}: empty. This brokie couldn''t even afford to get robbed.'
     eaten:
-      - '🍖 {winner} mercilessly finished off and devoured {loser}, gaining {rc} RC cells.'
-      - '🍖 {winner} ate {loser} alive. +{rc} RC cells.'
+      text: 🍖 {winner} ate {loser} and received {rc} RC cells.
+      rough:
+        - '🍖 {winner} mercilessly finished off and devoured {loser}, gaining {rc} RC cells.'
+        - '🍖 {winner} ate {loser} alive. +{rc} RC cells.'
     eaten_nothing:
-      - '🍖 {winner} mercilessly finished off and devoured {loser}, but there were no usable RC cells in them.'
-      - '🍖 {winner} ate {loser}: a dud, not a single usable RC cell.'
+      text: 🍖 {winner} ate {loser} but received no RC cells.
+      rough:
+        - '🍖 {winner} mercilessly finished off and devoured {loser}, but there were no usable RC cells in them.'
+        - '🍖 {winner} ate {loser}: a dud, not a single usable RC cell.'
     hunger: 🍖 {winner}'s hunger restored by {restored}%.
     released:
-      - '🕊️ {winner} decided to let {loser} go.'
-      - '🕊️ {winner} spared {loser}. Go live, you nobody.'
-      - '🕊️ {winner} let {loser} go. Let them live with the shame.'
+      text:
+        - 🕊️ {winner} decided to let {loser} go.
+        - 🕊️ {winner} spared {loser}.
+      rough:
+        - '🕊️ {winner} decided to let {loser} go.'
+        - '🕊️ {winner} spared {loser}. Go live, you nobody.'
+        - '🕊️ {winner} let {loser} go. Let them live with the shame.'
     experience: 📈 {winner} got {progress}% XP for the win.
     score: '📊 {name}: {total} fights ({wins}W/{losses}L)'
 subscription:
   required:
-    - 'Only {channel} subscribers can play. Subscribe, meat, and come back.'
-    - 'Subscribe to {channel} first, kagune later. It''s free, stop whining.'
-    - 'Ghouls without a {channel} subscription don''t hunt here. Subscribe and press "I subscribed".'
+    text:
+      - To play, subscribe to {channel}. Then press "I subscribed".
+      - The game is available to subscribers of {channel}. Subscribe to the channel and confirm your subscription.
+    rough:
+      - 'Only {channel} subscribers can play. Subscribe, meat, and come back.'
+      - 'Subscribe to {channel} first, kagune later. It''s free, stop whining.'
+      - 'Ghouls without a {channel} subscription don''t hunt here. Subscribe and press "I subscribed".'
   required_alert: 'Subscribe to {channel} first, then press the buttons.'
   subscribe_button: 📢 Subscribe
   check_button: ✅ I subscribed
   confirmed:
-    - Subscription found. Welcome to Tokyo, go eat people.
-    - I see your subscription. That's it, play.
+    text:
+      - Subscription confirmed. Welcome to Tokyo!
+      - Your subscription is confirmed. You can now play!
+    rough:
+      - Subscription found. Welcome to Tokyo, go eat people.
+      - I see your subscription. That's it, play.
   not_yet:
-    - I don't see a subscription. Subscribe first, then press.
-    - Don't lie, you're not subscribed.
+    text: Your subscription could not be confirmed yet. Subscribe to the channel and try again.
+    rough:
+      - I don't see a subscription. Subscribe first, then press.
+      - Don't lie, you're not subscribed.
 promo:
   usage: Write "promo <name>". Codes are posted in the bot's channel, keep an eye on it.
   activated:
-    - |-
-      🎁 Promo code {name} is yours. Here:
-      {rewards}
-    - |-
-      🎁 Just in time, meat. Promo code {name}:
-      {rewards}
+    text:
+      - |-
+        🎁 Promo code {name} activated!
+
+        {rewards}
+      - |-
+        🎁 You successfully activated promo code {name}. Your rewards:
+        {rewards}
+    rough:
+      - |-
+        🎁 Promo code {name} is yours. Here:
+        {rewards}
+      - |-
+        🎁 Just in time, meat. Promo code {name}:
+        {rewards}
   not_found:
-    - There's no promo code "{name}". Made it up yourself?
-    - No such promo code, you made "{name}" up.
+    text: Promo code "{name}" was not found. Check the spelling.
+    rough:
+      - There's no promo code "{name}". Made it up yourself?
+      - No such promo code, you made "{name}" up.
   expired:
-    - Promo code "{name}" has expired. Watch the channel more closely.
-    - Too late, "{name}" doesn't work anymore.
+    text: Promo code "{name}" has expired.
+    rough:
+      - Promo code "{name}" has expired. Watch the channel more closely.
+      - Too late, "{name}" doesn't work anymore.
   exhausted:
-    - Promo code "{name}" was used up before you. Gotta be faster.
-    - All "{name}" activations are gone. Too slow.
+    text: All available activations of promo code "{name}" have been used.
+    rough:
+      - Promo code "{name}" was used up before you. Gotta be faster.
+      - All "{name}" activations are gone. Too slow.
   already:
-    - You've already activated "{name}". It won't work twice.
-    - Greed never ends well. You've already had "{name}".
+    text: You have already activated promo code "{name}". It cannot be used twice.
+    rough:
+      - You've already activated "{name}". It won't work twice.
+      - Greed never ends well. You've already had "{name}".
   reward:
     cheston: +{amount} CheSton
     rc: +{amount} RC cells

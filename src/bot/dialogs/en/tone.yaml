@@ -1,0 +1,6 @@
+tone:
+  choose: 'Current tone is {tone}. How should I reply?'
+  polite: Polite
+  rough: Rough
+  done: 'Reply tone — {tone}'
+  admins_only: Only group admins can change the reply tone.

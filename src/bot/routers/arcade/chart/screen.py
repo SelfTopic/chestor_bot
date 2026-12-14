@@ -57,6 +57,9 @@ def keyboard(stage: Stage, text: LineText) -> InlineKeyboardMarkup:
 
 
 class TelegramMachineScreen:
+    def invalidate_text(self, chat_id: int) -> None:
+        self._texts.pop(chat_id, None)
+
     def __init__(
         self,
         bot: Bot,

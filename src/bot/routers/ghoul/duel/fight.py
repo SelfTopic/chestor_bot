@@ -26,13 +26,13 @@ async def run_and_announce_fight(
 
     # Бой уходит и в группу, и в лички участников: каждому чату — на его языке.
     async def announce(chat_id: int) -> int | None:
-        language = await services.languages.of_chat(chat_id)
+        language, polite = await services.languages.settings(chat_id)
         message = BattleMessage(
-            BattleTextGenerator(services.dialogs, language), fight.report
+            BattleTextGenerator(services.dialogs, language, polite), fight.report
         )
         keyboard = (
             outcome_keyboard(
-                services.dialogs.text_in(language), duel.id, fight.winner_telegram_id
+                services.dialogs.text_in(language, polite), duel.id, fight.winner_telegram_id
             )
             if fight.winner_telegram_id
             else None

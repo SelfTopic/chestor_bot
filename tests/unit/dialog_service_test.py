@@ -36,6 +36,8 @@ def test_tree_matches_yaml():
         ("bot: Чо\n", "coffee.cooldown: нет текста"),
         ("coffee:\n  cooldown: '{minutes}'\nbot: Чо\nstart: Привет\n", "start: нет в коде"),
         ("coffee:\n  cooldown: Жди {minutes\nbot: Чо\n", "фигурные скобки"),
+        ("coffee:\n  cooldown: {text: ok, rough: []}\nbot: ok\n", "нужен текст"),
+        ("coffee:\n  cooldown: {text: '{minutes}', rough: '{bad}'}\nbot: ok\n", "подстановки"),
         ("coffee: [1, 2]\nbot: Чо\n", "нужен текст"),
         ("coffee:\n  cooldown:\n    text: '{minutes}'\n    gifz: x\nbot: Чо\n", "непонятные"),
         ("coffee:\n  cooldown:\n    text: '{minutes}'\n    gif_chance: 2\nbot: Чо\n", "gif_chance"),
@@ -100,3 +102,15 @@ def test_translation_added_on_the_fly(tmp_path):
 
     write(tmp_path / "en", "bot: Wut\n", mtime=2)
     assert dialogs.text(Line("bot"), "en") == "Wut"
+
+
+def test_polite_nested_fallback(tmp_path):
+    (tmp_path / "test.yaml").write_text(
+        "outer: '{inner}'\ninner: {text: ru, rough: old}\n", "utf-8"
+    )
+    (tmp_path / "en").mkdir()
+    (tmp_path / "en/test.yaml").write_text("inner: {text: en, rough: rude}\n", "utf-8")
+    dialogs = DialogService(tmp_path, {"outer": frozenset({"inner"}), "inner": frozenset()})
+    line = Line("outer", {"inner": Line("inner")})
+    assert dialogs.text(line, "fa", polite=True) == "en"
+    assert dialogs.text(line, "fa") == "rude"

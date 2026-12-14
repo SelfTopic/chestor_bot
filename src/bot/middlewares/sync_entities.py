@@ -65,11 +65,11 @@ class SyncEntitiesMiddleware(BaseMiddleware[AppContext]):
                     )
 
             if self.ctx.chat is not None:
-                self.ctx.language = await LanguageService(
+                self.ctx.language, self.ctx.polite = await LanguageService(
                     UserRepository(session),
                     ChatRepository(session),
                     self.ctx.dialog_service,
-                ).of_chat(self.ctx.chat.id)
+                ).settings(self.ctx.chat.id)
             await session.commit()
 
         # Уже без сессии: флуд-контроль держит запрос десятки секунд, соединение пулу нужнее.

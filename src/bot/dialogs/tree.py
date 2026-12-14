@@ -4453,6 +4453,23 @@ class _SubscriptionDialogs:
         return Line("subscription.subscribe_button", {})
 
 
+class _ToneDialogs:
+    def admins_only(self) -> Line:
+        return Line("tone.admins_only", {})
+
+    def choose(self, *, tone: object) -> Line:
+        return Line("tone.choose", {"tone": tone})
+
+    def done(self, *, tone: object) -> Line:
+        return Line("tone.done", {"tone": tone})
+
+    def polite(self) -> Line:
+        return Line("tone.polite", {})
+
+    def rough(self) -> Line:
+        return Line("tone.rough", {})
+
+
 class _TopsBalanceDialogs:
     def bad_count(self) -> Line:
         return Line("tops.balance.bad_count", {})
@@ -4917,6 +4934,7 @@ class _Dialogs:
     stats = _StatsDialogs()
     status = _StatusDialogs()
     subscription = _SubscriptionDialogs()
+    tone = _ToneDialogs()
     tops = _TopsDialogs()
     transfer = _TransferDialogs()
     vocab = _VocabDialogs()
@@ -6108,6 +6126,11 @@ PLACEHOLDERS: dict[str, frozenset[str]] = {
     "subscription.required": frozenset({"channel"}),
     "subscription.required_alert": frozenset({"channel"}),
     "subscription.subscribe_button": frozenset(),
+    "tone.admins_only": frozenset(),
+    "tone.choose": frozenset({"tone"}),
+    "tone.done": frozenset({"tone"}),
+    "tone.polite": frozenset(),
+    "tone.rough": frozenset(),
     "tops.balance.bad_count": frozenset(),
     "tops.balance.chat_message": frozenset({"count", "rows", "you"}),
     "tops.balance.message": frozenset({"count", "rows", "you"}),

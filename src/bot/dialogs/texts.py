@@ -25,6 +25,10 @@ class Phrase:
     variants: tuple[str, ...]
     gifs: str
     gif_chance: float
+    rough: tuple[str, ...] = ()
+
+    def options(self, polite: bool = False) -> tuple[str, ...]:
+        return self.variants if polite or not self.rough else self.rough
 
 
 Phrases = dict[str, Phrase]
@@ -91,22 +95,14 @@ def _collect(
 
 def _phrase(key: str, value: object, file: str) -> Phrase:
     fields: dict[object, object] = value if isinstance(value, dict) else {"text": value}
-    unknown = set(fields) - PHRASE_FIELDS
+    unknown = set(fields) - PHRASE_FIELDS - {"rough"}
     if unknown:
         raise DialogFileError(
             f"{file}: {key} — непонятные поля {sorted(map(str, unknown))}"
         )
 
-    text = fields["text"]
-    variants = [text] if isinstance(text, str) else text
-    if (
-        not isinstance(variants, list)
-        or not variants
-        or not all(isinstance(variant, str) for variant in variants)
-    ):
-        raise DialogFileError(
-            f"{file}: {key} — нужен текст или непустой список текстов"
-        )
+    variants = _variants(key, fields["text"], file)
+    rough = _variants(key, fields["rough"], file) if "rough" in fields else ()
 
     gifs = fields.get("gifs", key)
     if not isinstance(gifs, str) or not gifs or ".." in Path(gifs).parts:
@@ -124,7 +120,16 @@ def _phrase(key: str, value: object, file: str) -> Phrase:
             f"{file}: {key} — gif_chance должен быть числом от 0 до 1"
         )
 
-    return Phrase(tuple(variants), gifs, float(chance))
+    return Phrase(variants, gifs, float(chance), rough)
+
+
+def _variants(key: str, text: object, file: str) -> tuple[str, ...]:
+    variants = [text] if isinstance(text, str) else text
+    if not isinstance(variants, list) or not variants or not all(
+        isinstance(variant, str) for variant in variants
+    ):
+        raise DialogFileError(f"{file}: {key} — нужен текст или непустой список текстов")
+    return tuple(variants)
 
 
 def _fields(key: str, template: str) -> set[str]:
@@ -146,7 +151,7 @@ def _fields(key: str, template: str) -> set[str]:
 
 def _text_placeholders(key: str, phrase: Phrase) -> set[str]:
     names: set[str] = set()
-    for variant in phrase.variants:
+    for variant in (*phrase.variants, *phrase.rough):
         names |= _fields(key, variant)
     return names
 

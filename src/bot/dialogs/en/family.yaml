@@ -3,19 +3,27 @@ marriage:
   user_not_found: 'Couldn''t find them: {target}'
   refusals:
     self:
-      - 'Marry yourself? Bold, but no.'
-      - 'You already love yourself, you don''t need a family for that.'
+      text: You cannot marry yourself.
+      rough:
+        - 'Marry yourself? Bold, but no.'
+        - 'You already love yourself, you don''t need a family for that.'
     bot:
-      - 'Marry a bot? I''m a piece of hardware, I don''t even have a passport.'
-      - 'Bots don''t marry. Find yourself a living human.'
+      text: You cannot marry a bot. Choose another player.
+      rough:
+        - 'Marry a bot? I''m a piece of hardware, I don''t even have a passport.'
+        - 'Bots don''t marry. Find yourself a living human.'
     not_a_person:
-      - 'That''s not a person but a Telegram service account: a channel or an anonymous admin. You can''t marry it.'
-      - 'There''s no person behind that message, just a channel or an anonymous admin. Nobody to marry.'
+      text: You cannot marry a Telegram service account (a channel or an anonymous administrator).
+      rough:
+        - 'That''s not a person but a Telegram service account: a channel or an anonymous admin. You can''t marry it.'
+        - 'There''s no person behind that message, just a channel or an anonymous admin. Nobody to marry.'
     not_registered: 'This person has never written to the bot. Let them write anything first.'
     same_family: 'You''re already in the same family.'
     target_married:
-      - 'This person is already in another family. They have to divorce first.'
-      - 'Taken. They already have a family, you''ll have to steal them through a divorce.'
+      text: This player is already in another family. They must leave it first.
+      rough:
+        - 'This person is already in another family. They have to divorce first.'
+        - 'Taken. They already have a family, you''ll have to steal them through a divorce.'
     already_proposed: 'You''ve already invited this person, wait for an answer.'
     not_enough_money: 'A proposal costs {price} CheSton and you don''t have that much. Go snap.'
   ask: |-
@@ -50,12 +58,16 @@ marriage:
     married: 'Kiss, kiss! 💍'
     declined: 'Refusal accepted.'
     stale: 'This proposal is no longer valid.'
-    not_invited: 'Nobody''s asking you.'
+    not_invited:
+      text: This invitation is intended for other participants.
+      rough: 'Nobody''s asking you.'
     already: 'You''ve already agreed.'
     not_enough_money: 'To agree you need {price} CheSton in your account.'
   not_your_button:
-    - 'That''s not your button.'
-    - 'Hands off, that''s not for you.'
+    text: This button is intended for another participant.
+    rough:
+      - 'That''s not your button.'
+      - 'Hands off, that''s not for you.'
   family_vote: |-
     💍 {proposer} invites {target} to your family.
     The marriage happens only if everyone agrees, and a single "no" cancels it. Do you agree?
@@ -73,8 +85,10 @@ marriage:
     family_decline: '❌ Against'
 family:
   single:
-    - 'You''re not in a family. Invite someone: reply "marry" to their message.'
-    - 'No family. Being alone is a choice too, but replying "marry" fixes everything.'
+    text: You are not in a family yet. To invite someone, reply "marry" to their message.
+    rough:
+      - 'You''re not in a family. Invite someone: reply "marry" to their message.'
+      - 'No family. Being alone is a choice too, but replying "marry" fixes everything.'
   title: Your family
   title_named: 'The "{name}" family'
   view: |-
@@ -86,8 +100,10 @@ family:
   top_name: 'family of {members}'
   list:
     empty:
-      - 'No families in this chat. Everyone''s single, how sad.'
-      - 'Not a single family in this chat. Invite someone: reply "marry".'
+      text: There are no families in this chat yet. To start one, reply "marry" to another player’s message.
+      rough:
+        - 'No families in this chat. Everyone''s single, how sad.'
+        - 'Not a single family in this chat. Invite someone: reply "marry".'
     message: |-
       💍 Families of this chat ({count}):
 
@@ -98,7 +114,9 @@ family:
   rename:
     usage: 'Write the name after the command: "family name Anteiku". Up to 32 characters, you can change it again later.'
     refusals:
-      not_married: 'You''re not in a family, nothing to name.'
+      not_married:
+        text: You are not in a family yet.
+        rough: 'You''re not in a family, nothing to name.'
       bad_name: 'A family name is from 1 to {limit} characters.'
       already_pending: 'Your family is already voting on another name. Wait for the answer or an hour.'
     ask: |-
@@ -124,7 +142,9 @@ family:
       decline: '❌ Against'
       private: '✏️ Answer in private chat'
 divorce:
-  not_married: 'You''re not in a family, nobody to divorce.'
+  not_married:
+    text: You are not in a family, so divorce is unavailable.
+    rough: 'You''re not in a family, nobody to divorce.'
   ask: '💔 Leave the family? You leave with nothing: all the money stays with the family.'
   button: '💔 Divorce'
   done: '💔 {name} leaves the family. The money stays with the family.'

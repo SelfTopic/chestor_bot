@@ -236,3 +236,15 @@ async def test_admin_rates_a_roast(feed, settle, telegram, llm, session_factory,
     assert row.rating == 1
     assert answer == only_text(Dialogs.admin.roast.good())
     assert unknown == only_text(Dialogs.admin.roast.not_found())
+
+
+async def test_polite_group_skips_generation(feed, settle, llm, session_factory):
+    from src.bot.repositories import ChatRepository
+
+    await feed(message_update("/tone", uid=99, chat=GROUP))
+    async with session_factory() as session:
+        await ChatRepository(session).set_polite(GROUP, True)
+        await session.commit()
+    await feed(insult("бот привет"))
+    await settle()
+    assert llm.requests == []

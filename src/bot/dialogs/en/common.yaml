@@ -1,16 +1,26 @@
 start:
-  - |-
-    Hey {name}! I'm a Tokyo Ghoul bot: people get eaten, fingers get snapped, kagune fight. Commands: /help
+  text:
+    - |-
+      Hi, {name}! Welcome to the world of Tokyo Ghoul. Develop your kagune, take part in battles and meet other players. Commands: /help
 
-    {hint}
-  - |-
-    Oh, fresh meat. Welcome, {name}. I'm a Tokyo Ghoul bot. What you can do here: /help
+      {hint}
+    - |-
+      Good to see you, {name}! I'm CheStor, a Tokyo Ghoul game bot. Explore what you can do with /help.
 
-    {hint}
-  - |-
-    {name}, welcome to Tokyo, where people get eaten. Command list: /help. Don't thank me.
+      {hint}
+  rough:
+    - |-
+      Hey {name}! I'm a Tokyo Ghoul bot: people get eaten, fingers get snapped, kagune fight. Commands: /help
 
-    {hint}
+      {hint}
+    - |-
+      Oh, fresh meat. Welcome, {name}. I'm a Tokyo Ghoul bot. What you can do here: /help
+
+      {hint}
+    - |-
+      {name}, welcome to Tokyo, where people get eaten. Command list: /help. Don't thank me.
+
+      {hint}
 help:
   sections: |-
     # 📖 CheStor help
@@ -22,7 +32,8 @@ help:
   did_you_mean: 'Nothing about "{query}". Maybe you meant:'
   more: 📖 Whole section
 rich:
-  usage: 'Reply /rich to an .md file and I''ll build a rich message from it: headings, lists, tables, quotes, code, <details> spoilers.'
+  usage: 'Reply /rich to an .md file and I''ll build a rich message from it: headings, lists, tables, quotes, code, <details>
+    spoilers.'
   too_long: 'Too long: a rich message fits up to {limit} characters.'
   not_utf8: 'Can''t read it: the file must be UTF-8.'
   empty: 'The file is empty, nothing to build.'
@@ -35,12 +46,19 @@ banned:
   no_reason: no reason given
 rules:
   missing:
-    - '📜 No rules, this is anarchy. An admin can set them with "new rules".'
-    - '📜 This chat has no rules, do whatever you want. To set them: "new rules".'
+    text: 📜 This chat has no rules yet. An administrator can set them with "new rules".
+    rough:
+      - '📜 No rules, this is anarchy. An admin can set them with "new rules".'
+      - '📜 This chat has no rules, do whatever you want. To set them: "new rules".'
 balance:
-  - '💵 {name}, you have {balance} CheSton.'
-  - '💵 {name}, your balance: {balance} CheSton. Spend it wisely, degenerate.'
-  - '💵 {name}, {balance} CheSton in your pocket. Count it if you don''t believe me.'
+  text:
+    - 💵 {name}, you have {balance} CheSton.
+    - 💵 {name}, your current balance is {balance} CheSton.
+    - 💵 {name}, you have {balance} CheSton available.
+  rough:
+    - '💵 {name}, you have {balance} CheSton.'
+    - '💵 {name}, your balance: {balance} CheSton. Spend it wisely, degenerate.'
+    - '💵 {name}, {balance} CheSton in your pocket. Count it if you don''t believe me.'
 profile:
   unknown_race: Uhhh.. No idea what that is yet.
   card: |-
@@ -55,8 +73,12 @@ nickname:
   with_real: '{nickname} ({name})'
   only_group: Nicknames are set in groups, one per chat. In private I already know who you are.
   set:
-    - '✍️ Noted. In this chat you are {nickname} now.'
-    - '✍️ Okay, {nickname}. That''s what I''ll call you until you change your mind.'
+    text:
+      - ✍️ Done! I’ll call you {nickname} in this chat from now on.
+      - ✍️ Your new nickname in this chat is {nickname}.
+    rough:
+      - '✍️ Noted. In this chat you are {nickname} now.'
+      - '✍️ Okay, {nickname}. That''s what I''ll call you until you change your mind.'
   current: |-
     🏷 Your nickname in this chat: {nickname}
     Change it with "nick <new>", remove it with "-nick".
@@ -64,7 +86,9 @@ nickname:
     🏷 You have no nickname in this chat, I use your Telegram name.
     Set one: "nick <text>", up to {limit} characters.
   too_long: '✋ Too long. A nickname is at most {limit} characters.'
-  link: '✋ No @ or links in a nickname: free ads aren''t a thing here.'
+  link:
+    text: ✋ Nicknames cannot contain @ or links. Please choose another one.
+    rough: '✋ No @ or links in a nickname: free ads aren''t a thing here.'
   cleared:
     - '🏷 Nickname removed, {name}. Back to your real name.'
   nothing_to_clear: Nothing to remove, you have no nickname in this chat.
@@ -82,20 +106,32 @@ errors:
     email_missing: 'Error: quiz: GHOUL_QUIZ_EMAIL is not set'
     session_missing: 'Error: quiz: no saved session for {email}, log in with ghoul-quiz-register'
     busy:
-    - ⏳ The quiz overheated from your big-brain questions. Try again in {seconds} s.
-    - ⏳ Too many geniuses for one quiz. Wait {seconds} s.
+      text:
+        - ⏳ The quiz is busy right now. Try again in {seconds} s.
+        - ⏳ The quiz is receiving many requests. Please try again in {seconds} s.
+      rough:
+        - ⏳ The quiz overheated from your big-brain questions. Try again in {seconds} s.
+        - ⏳ Too many geniuses for one quiz. Wait {seconds} s.
   chat_text_length:
     rules: 'Error: the rules must be from 1 to 4000 characters.'
     welcome: 'Error: the welcome message must be from 1 to 4000 characters.'
     goodbye: 'Error: the goodbye message must be from 1 to 4000 characters.'
   not_enough_money:
-    - '💸 Calm the fuck down, you broke-ass bum. You''re {money} CheSton short.'
-    - '💸 You''re {money} CheSton short, hobo. Go snap some fingers.'
-    - '💸 No money, but hang in there. You''re {money} CheSton short.'
-    - '💸 Brokie, you''re {money} CheSton short.'
+    text:
+      - 💸 Insufficient funds. You need {money} more CheSton.
+      - 💸 You need another {money} CheSton for this action.
+    rough:
+      - '💸 Calm the fuck down, you broke-ass bum. You''re {money} CheSton short.'
+      - '💸 You''re {money} CheSton short, hobo. Go snap some fingers.'
+      - '💸 No money, but hang in there. You''re {money} CheSton short.'
+      - '💸 Brokie, you''re {money} CheSton short.'
   not_enough_rc:
-    - '🧫 Not enough RC cells: you need {rc} more. Go eat some ghouls.'
-    - '🧫 You''re {rc} RC short. Raw stats won''t cut it, you need cells.'
+    text:
+      - 🧫 Not enough RC cells. You need {rc} more.
+      - 🧫 This action requires {rc} additional RC cells.
+    rough:
+      - '🧫 Not enough RC cells: you need {rc} more. Go eat some ghouls.'
+      - '🧫 You''re {rc} RC short. Raw stats won''t cut it, you need cells.'
 tops:
   balance:
     message: |-
@@ -112,8 +148,10 @@ tops:
       {you}
     row: '{place}. {name} - {balance} CheSton'
     bad_count:
-      - '🔢 The top is a number from 1 to 50, genius.'
-      - '🔢 A number, for fuck''s sake. From 1 to 50.'
+      text: 🔢 Enter a number from 1 to 50.
+      rough:
+        - '🔢 The top is a number from 1 to 50, genius.'
+        - '🔢 A number, for fuck''s sake. From 1 to 50.'
   chat_only_group: 'A chat top only works in groups.'
   you: 'You are now in place {place} - {value}'
   you_absent: 'You are not in this top.'
@@ -136,8 +174,10 @@ tops:
     total_week: 'Total messages this week: {count}'
     total_month: 'Total messages this month: {count}'
     empty:
-      - 'Nobody has written anything here. The chat is dead.'
-      - 'Empty. Do you people even talk here?'
+      text: There are no messages counted towards the leaderboard in this chat yet.
+      rough:
+        - 'Nobody has written anything here. The chat is dead.'
+        - 'Empty. Do you people even talk here?'
     only_group: 'The message top only works in groups.'
 rp:
   created: '✅ Done: "{command}" now means "{action}".'
@@ -174,13 +214,21 @@ transfer:
 
     Press exactly "{confirm}": every other button cancels the transfer.
   done:
-    - '✅ Sent {amount} CheSton.'
-    - '✅ {amount} CheSton gone. Hope it''s not for drugs.'
-    - '✅ Sent {amount} CheSton. Generous bastard.'
+    text:
+      - '✅ Transfer complete: {amount} CheSton.'
+      - ✅ Successfully sent {amount} CheSton.
+    rough:
+      - '✅ Sent {amount} CheSton.'
+      - '✅ {amount} CheSton gone. Hope it''s not for drugs.'
+      - '✅ Sent {amount} CheSton. Generous bastard.'
   cancelled:
-    - 'Transfer cancelled.'
-    - 'Changed your mind? Good, greed is good.'
-    - 'Called off, you keep your money.'
+    text:
+      - Transfer cancelled.
+      - The transfer was cancelled; the funds remain in your account.
+    rough:
+      - 'Transfer cancelled.'
+      - 'Changed your mind? Good, greed is good.'
+      - 'Called off, you keep your money.'
   reply_usage: 'Say how much to send. Example: send 500 (or pay 500, /transfer 500)'
   usage: |-
     Usage:
@@ -198,73 +246,99 @@ transfer:
     failed: ❌ Transfer failed
     amount_out_of_range: '❌ You can send from {min_amount} to {max_amount} CheSton.'
     self_transfer:
-      - '❌ Send money to yourself? Clever, but no.'
-      - '❌ You can''t send money to yourself, psycho.'
+      text: ❌ You cannot transfer funds to yourself.
+      rough:
+        - '❌ Send money to yourself? Clever, but no.'
+        - '❌ You can''t send money to yourself, psycho.'
     bot:
-      - '❌ The bot doesn''t need money, it runs on electricity.'
-      - '❌ Send it to a bot? The money would just burn.'
+      text: ❌ Transfers to bots are not supported.
+      rough:
+        - '❌ The bot doesn''t need money, it runs on electricity.'
+        - '❌ Send it to a bot? The money would just burn.'
     not_a_person:
-      - '❌ That''s a Telegram service account (a channel or an anonymous admin): the money would be lost.'
-      - '❌ There''s no person behind that message. Who are you paying, a channel?'
+      text: ❌ You cannot transfer funds to a Telegram service account (a channel or an anonymous administrator).
+      rough:
+        - '❌ That''s a Telegram service account (a channel or an anonymous admin): the money would be lost.'
+        - '❌ There''s no person behind that message. Who are you paying, a channel?'
     spouse:
       - '❌ You share a family account: the money is already shared.'
       - '❌ Paying your spouse? The money is already in the family account.'
     sender_missing: ❌ Sender not found
     sender_too_new: '❌ Transfers are only for accounts older than {days} days. Grow up, kid.'
     insufficient_balance:
-      - '❌ No money for that transfer, hobo.'
-      - '❌ Insufficient funds. You''re broke yourself.'
+      text:
+        - ❌ Insufficient funds for the transfer.
+        - ❌ Your balance is too low for this amount.
+      rough:
+        - '❌ No money for that transfer, hobo.'
+        - '❌ Insufficient funds. You''re broke yourself.'
     receiver_missing: ❌ Receiver not found
     receiver_vanished: ❌ Receiver not found, transfer cancelled
     receiver_limit: '❌ This account already got enough transfers today. Stop sponsoring them.'
 bot:
-- You want something?
-- What?
-- Yeah, me
-- Huh?
-- I'm here
-- What do you want?
-- Eh?
-- What is it?
-- Well?
-- What now?
-- Whaddya want?
-- What are you staring at?
-- Spit it out.
-- Who?
-- What the fuck?
-- What the fuck do you want?
-- Me?
-- What do you want, dickhead?
-- Fuck off
-- You're a pain in the ass
-- What is it this time?
-- The hell you want?
-- What do you want, scumbag?
-- Piss off
-- You again?
-- Why the fuck are you here?
-- You deaf or something?
-- Stop yelling
-- Hell no
-- Stop bugging me
-- What are you staring at, dumbass?
-- Talk faster
-- What are you babbling about?
-- Got a problem?
-- Stop talking shit
-- Oh, it's you again
-- Go fuck yourself
-- Get lost
-- Why won't you leave me alone?
-- You're the bot
-- What do you want, shit-eater?
-- Stop calling me, damn it
-- Umm, fuck off
+  text:
+    - Hi! How can I help?
+    - I’m here. What do you need?
+    - I’m listening!
+    - Yes, I’m here.
+    - Is there something you’d like to know?
+    - Hi! What shall we do?
+    - I’m here!
+    - How can I help?
+    - Yes, go ahead.
+    - Good to see you!
+  rough:
+    - You want something?
+    - What?
+    - Yeah, me
+    - Huh?
+    - I'm here
+    - What do you want?
+    - Eh?
+    - What is it?
+    - Well?
+    - What now?
+    - Whaddya want?
+    - What are you staring at?
+    - Spit it out.
+    - Who?
+    - What the fuck?
+    - What the fuck do you want?
+    - Me?
+    - What do you want, dickhead?
+    - Fuck off
+    - You're a pain in the ass
+    - What is it this time?
+    - The hell you want?
+    - What do you want, scumbag?
+    - Piss off
+    - You again?
+    - Why the fuck are you here?
+    - You deaf or something?
+    - Stop yelling
+    - Hell no
+    - Stop bugging me
+    - What are you staring at, dumbass?
+    - Talk faster
+    - What are you babbling about?
+    - Got a problem?
+    - Stop talking shit
+    - Oh, it's you again
+    - Go fuck yourself
+    - Get lost
+    - Why won't you leave me alone?
+    - You're the bot
+    - What do you want, shit-eater?
+    - Stop calling me, damn it
+    - Umm, fuck off
 moderation:
   bot_added:
-    - 'Great fucking job adding me. I''m a dumbass retarded bot.'
-    - 'Oh, a new chat. Who''s on the menu? Commands: /help'
+    text:
+      - Hello everyone! Thanks for adding me to the chat. I’m CheStor. My commands are in /help.
+      - Nice to meet you! Explore the world of Tokyo Ghoul here. See /help for what you can do.
+    rough:
+      - 'Great fucking job adding me. I''m a dumbass retarded bot.'
+      - 'Oh, a new chat. Who''s on the menu? Commands: /help'
   rules_updated: |-
     Chat rules updated:
 
@@ -287,9 +361,13 @@ link_media:
     - 'This clip won''t fit in 50 MB even in bad quality, Telegram won''t let it through.'
 cult:
   reward:
-    - '🙏 The Chestor cult sees the hashtag in your name: +{amount} CheSton.'
-    - '🙏 A loyal slave of Chestor. Here, {amount} CheSton.'
-    - '🙏 Daddy likes your name. +{amount} CheSton.'
+    text:
+      - 🙏 Thanks for adding Chestor’s hashtag to your name! +{amount} CheSton.
+      - '🙏 Hashtag reward: {amount} CheSton.'
+    rough:
+      - '🙏 The Chestor cult sees the hashtag in your name: +{amount} CheSton.'
+      - '🙏 A loyal slave of Chestor. Here, {amount} CheSton.'
+      - '🙏 Daddy likes your name. +{amount} CheSton.'
   mute_button: Turn off these notifications
   muted: 'Notifications off. The CheSton keep coming.'
 language:

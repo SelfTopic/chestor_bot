@@ -57,6 +57,8 @@ class Chat(Base):
         server_default=func.now()
     )
 
+    polite: Mapped[bool] = mapped_column(server_default="false")
+
     # NULL — бот не застал своё добавление в чат, язык ещё не выбран.
     language: Mapped[Optional[str]] = mapped_column(
         nullable=True

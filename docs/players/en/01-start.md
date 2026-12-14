@@ -32,6 +32,12 @@ events and giveaways. Without a subscription the bot shows two buttons instead o
 "Subscribe" and "I subscribed". Subscribe, press the second one and play. Everything else
 (profile, music, videos, moderation) works without a subscription.
 
+### tone (/tone)
+
+Choose Polite or Rough. Rough is the default. In Polite mode the bot skips roasts
+and random GIFs attached to replies. Only admins can set the group tone.
+Your private setting is independent of your language and group settings.
+
 ### language (/lang)
 
 The language the bot speaks: buttons with languages. In a group only admins can change it, and

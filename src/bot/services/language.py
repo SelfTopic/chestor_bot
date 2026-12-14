@@ -29,20 +29,26 @@ class LanguageService:
             chat_id, title, language, keep_chosen=True
         )
 
+    async def set_polite(self, chat_id: int, polite: bool) -> None:
+        if chat_id > 0:
+            await self.user_repository.change_data(chat_id, polite=polite)
+        else:
+            await self.chat_repository.set_polite(chat_id, polite)
+
     async def text_for(self, chat_id: int) -> LineText:
-        return self.dialog_service.text_in(await self.of_chat(chat_id))
+        return self.dialog_service.text_in(*await self.settings(chat_id))
 
     async def of_chat(self, chat_id: int) -> str:
-        # У лички id чата совпадает с id игрока.
-        if chat_id > 0:
-            return await self.of_user(chat_id)
-        # Чат, чьё добавление бот не застал, говорит по-русски, как все чаты до переводов.
-        return await self.chat_repository.language(chat_id) or BASE_LANGUAGE
+        language, _ = await self.settings(chat_id)
+        return language
 
-    async def of_user(self, telegram_id: int) -> str:
-        languages = await self.user_repository.languages(telegram_id)
-        chosen, telegram = languages if languages is not None else (None, None)
-        return chosen or self.dialog_service.language_for(telegram)
+    async def settings(self, chat_id: int) -> tuple[str, bool]:
+        if chat_id > 0:
+            row = await self.user_repository.reply_settings(chat_id)
+            chosen, telegram, polite = row or (None, None, False)
+            return chosen or self.dialog_service.language_for(telegram), polite
+        language, polite = await self.chat_repository.reply_settings(chat_id)
+        return language or BASE_LANGUAGE, polite
 
 
 __all__ = ["LanguageService"]

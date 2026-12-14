@@ -91,7 +91,8 @@ class ModerationMenu(View):
         if settings.admin_chat_id is None:
             return
         try:
-            await ctx.bot.send_message(settings.admin_chat_id, ctx.text(line))
+            text = await ctx.language_service.text_for(settings.admin_chat_id)
+            await ctx.bot.send_message(settings.admin_chat_id, text(line))
         except (TelegramAPIError, TelegramNetworkError):
             logger.warning("Чат админов %s не получил запись модерации", settings.admin_chat_id)
 

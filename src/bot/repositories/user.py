@@ -99,17 +99,17 @@ class UserRepository(Base):
         )
         return [(row[0], bool(row[1])) for row in (await self.session.execute(stmt)).all()]
 
-    async def languages(
+    async def reply_settings(
         self, telegram_id: int
-    ) -> Optional[tuple[Optional[str], Optional[str]]]:
+    ) -> Optional[tuple[Optional[str], Optional[str], bool]]:
         row = (
             await self.session.execute(
-                select(User.language, User.telegram_language).where(
+                select(User.language, User.telegram_language, User.polite).where(
                     User.telegram_id == telegram_id
                 )
             )
         ).one_or_none()
-        return None if row is None else (row.language, row.telegram_language)
+        return None if row is None else (row.language, row.telegram_language, row.polite)
 
     async def get(self, search_parameter: Union[str, int]) -> Optional[User]:
         logger.debug(f"Called method get. Search parameter: {search_parameter}")

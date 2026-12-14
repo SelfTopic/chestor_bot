@@ -19,7 +19,7 @@ class BotAddedHandler(MyChatMemberHandler[AppContext[ChatMemberUpdated]]):
         language = await self.ctx.language_service.greet_chat(
             event.chat.id, event.chat.title, event.user.language_code
         )
-        text = self.ctx.dialog_service.text_in(language)
+        text = self.ctx.dialog_service.text_in(language, self.ctx.polite)
         # Подсказка всегда по-английски: её поймут, даже если язык выбран неверно.
         await event.answer(
             f"{text(Dialogs.moderation.bot_added())}\n\n{text(Dialogs.language.hint())}"

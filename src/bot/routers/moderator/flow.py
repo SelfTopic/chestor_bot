@@ -15,6 +15,8 @@ from src.bot.exceptions import (
     TargetMissing,
     TermOutOfRange,
 )
+from src.bot.repositories import ChatRepository, UserRepository
+from src.bot.services.language import LanguageService
 from src.bot.types import ChatRight, ModerationFeature, ModerationVoice
 from src.bot.utils import parse_seconds
 
@@ -143,7 +145,11 @@ class ModerationFlow:
     async def after_handle(self) -> None:
         for chat_id, line in self.reports:
             try:
-                await self.ctx.bot.send_message(chat_id, self.ctx.text(line))
+                async with self.ctx.session_factory() as session:
+                    text = await LanguageService(
+                        UserRepository(session), ChatRepository(session), self.ctx.dialog_service
+                    ).text_for(chat_id)
+                await self.ctx.bot.send_message(chat_id, text(line))
             except (TelegramAPIError, TelegramNetworkError):
                 logger.warning("Чат админов %s не получил запись модерации", chat_id)
 

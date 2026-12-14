@@ -33,6 +33,9 @@ PLAYER, OTHER = 700001, 700002
 
 
 class FakeScreen:
+    def invalidate_text(self, chat_id: int) -> None:
+        pass
+
     def __init__(self) -> None:
         self.screens: list[Screen] = []
         self.stale_once = False

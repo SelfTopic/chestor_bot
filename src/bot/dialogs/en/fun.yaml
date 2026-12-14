@@ -1,18 +1,31 @@
 fun:
   nobody:
-    - 'Nobody to pick yet: no one in this chat has written to the bot.'
-    - 'Nobody to pick from: no one here has talked to the bot yet. Loneliness, damn.'
+    text: 'There is no one to pick yet: nobody in this chat has written to the bot.'
+    rough:
+      - 'Nobody to pick yet: no one in this chat has written to the bot.'
+      - 'Nobody to pick from: no one here has talked to the bot yet. Loneliness, damn.'
   pick:
     result:
-      - '🎲 The choice is: {choice}'
-      - '🎲 No contest: {choice}'
-      - '🎲 Obviously {choice}'
-      - '🎲 Rolled the dice and got: {choice}'
+      text:
+        - '🎲 The choice is: {choice}'
+        - '🎲 The result is: {choice}'
+        - '🎲 Random pick: {choice}'
+      rough:
+        - '🎲 The choice is: {choice}'
+        - '🎲 No contest: {choice}'
+        - '🎲 Obviously {choice}'
+        - '🎲 Rolled the dice and got: {choice}'
     too_few:
-      - 'Give me at least 2 options: bot pick pizza or sushi or burger'
-      - 'Pick from one option? Genius. Example: bot pick pizza or sushi'
-    too_many: 'Too many options (max {max_items}). Make up your own damn mind.'
-    too_long: 'One of the options is way too long. Keep it short.'
+      text: 'Enter at least two options. For example: bot pick pizza or sushi.'
+      rough:
+        - 'Give me at least 2 options: bot pick pizza or sushi or burger'
+        - 'Pick from one option? Genius. Example: bot pick pizza or sushi'
+    too_many:
+      text: There are too many options. The maximum is {max_items}. Shorten the list and try again.
+      rough: 'Too many options (max {max_items}). Make up your own damn mind.'
+    too_long:
+      text: One of the options is too long. Shorten it and try again.
+      rough: 'One of the options is way too long. Keep it short.'
   who:
     - 'By my calculations {mention} {question}'
     - 'No need to think: {mention} {question}'
@@ -25,16 +38,24 @@ fun:
   number: 🎲 {number}
   calculator:
     division_by_zero:
-      - 'Better divide yourself by zero.'
-      - 'You can''t divide by zero. Not even ghouls can.'
-      - 'Zero in the denominator, brain in the numerator. Oh wait, you don''t have one.'
+      text: Division by zero is undefined. Check the expression.
+      rough:
+        - 'Better divide yourself by zero.'
+        - 'You can''t divide by zero. Not even ghouls can.'
+        - 'Zero in the denominator, brain in the numerator. Oh wait, you don''t have one.'
     too_big:
-      - 'That''s a fuckton, I''m not counting that shit.'
-      - 'Damn, this number won''t even fit in a message.'
-      - 'Not even your mom weighs that much.'
+      text:
+        - The result is too large to calculate or display. Try a different expression.
+        - The number is too large. Try simplifying the expression.
+      rough:
+        - 'That''s a fuckton, I''m not counting that shit.'
+        - 'Damn, this number won''t even fit in a message.'
+        - 'Not even your mom weighs that much.'
   edits:
     empty: 'No edits yet: the channels haven''t been parsed.'
   quote:
     not_found:
-      - 'Don''t know that character. Or there are no quotes from them yet.'
-      - 'No idea who that is. Maybe their quotes haven''t been shipped yet.'
+      text: No quotes were found for that character. Check the name or try another character.
+      rough:
+        - 'Don''t know that character. Or there are no quotes from them yet.'
+        - 'No idea who that is. Maybe their quotes haven''t been shipped yet.'

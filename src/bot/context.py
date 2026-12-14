@@ -81,6 +81,7 @@ class AppContext(BaseContext[TEvent], SessionServices):
     video_worker: VideoWorker
     analytics: AnalyticsRecorder
     # Ставит SyncEntitiesMiddleware; у фоновой задачи апдейта нет, она говорит по-русски.
+    polite: bool = field(default=False, init=False)
     language: str = field(default=BASE_LANGUAGE, init=False)
     _administrators: list[ChatMember] | None = field(
         default=None, init=False, repr=False, compare=False
@@ -94,7 +95,7 @@ class AppContext(BaseContext[TEvent], SessionServices):
         return SelfrotBotNotifier(self.bot)
 
     def text(self, line: Line) -> str:
-        return self.dialog_service.text(line, self.language)
+        return self.dialog_service.text(line, self.language, self.polite)
 
     # Список админов нужен и фильтру, и хендлеру одного апдейта: запрос к Telegram один.
     async def chat_administrators(self) -> list[ChatMember]:
@@ -209,6 +210,8 @@ class AppContext(BaseContext[TEvent], SessionServices):
         return sent
 
     async def _phrase_gif(self, line: Line) -> Media | None:
+        if self.polite:
+            return None
         gifs = self.dialog_service.gifs(line)
         if gifs.chance < 1 and _GIF_RANDOM.random() >= gifs.chance:
             return None

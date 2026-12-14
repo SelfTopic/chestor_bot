@@ -2,7 +2,7 @@ import pytest
 
 from src.bot.dialogs import load_texts
 
-BOT_REPLIES = load_texts()["bot"].variants
+BOT_REPLIES = load_texts()["bot"].options()
 
 
 @pytest.mark.parametrize("text", ["бот", "Бот", "БОТ"])
