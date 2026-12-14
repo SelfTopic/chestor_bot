@@ -333,12 +333,14 @@ bot:
     - Umm, fuck off
 moderation:
   bot_added:
-    text:
-      - Hello everyone! Thanks for adding me to the chat. I’m CheStor. My commands are in /help.
-      - Nice to meet you! Explore the world of Tokyo Ghoul here. See /help for what you can do.
-    rough:
-      - 'Great fucking job adding me. I''m a dumbass retarded bot.'
-      - 'Oh, a new chat. Who''s on the menu? Commands: /help'
+    text: |-
+      Thanks for adding me! I’m CheStor. See /help for my commands.
+
+      I’m in Polite mode. Admins can change my tone with /tone.
+    rough: |-
+      Thanks for adding me! I’m CheStor. See /help for my commands.
+
+      Don’t want to put up with my shit? Ask an admin to choose /tone → Polite.
   rules_updated: |-
     Chat rules updated:
 

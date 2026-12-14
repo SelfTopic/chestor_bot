@@ -210,8 +210,6 @@ class AppContext(BaseContext[TEvent], SessionServices):
         return sent
 
     async def _phrase_gif(self, line: Line) -> Media | None:
-        if self.polite:
-            return None
         gifs = self.dialog_service.gifs(line)
         if gifs.chance < 1 and _GIF_RANDOM.random() >= gifs.chance:
             return None

@@ -190,7 +190,7 @@ class TestSay:
     @pytest.fixture
     def dispatcher_with_gifs(self, tmp_path, session_factory):
         (tmp_path / "texts.yaml").write_text(
-            "hello:\n  gifs: shared\n  text: Привет\n"
+            "hello:\n  gifs: shared\n  text: Здравствуйте\n  rough: Привет\n"
             "rare:\n  gifs: shared\n  gif_chance: 0\n  text: Редко\n"
             f"long:\n  gifs: shared\n  text: {'а' * 1100}\n",
             "utf-8",
@@ -221,7 +221,7 @@ class TestSay:
         assert second["animation"] == "NEW_ID"
         assert telegram.sent == []
 
-    async def test_polite_skips_phrase_gifs(
+    async def test_polite_uses_same_gif_with_polite_caption(
         self, feed, telegram, dispatcher_with_gifs, session_factory
     ):
         from src.bot.repositories import UserRepository
@@ -231,10 +231,12 @@ class TestSay:
             await users.upsert(telegram_id=42, first_name="Ali")
             await users.change_data(42, polite=True)
             await session.commit()
+        telegram.results["sendAnimation"] = animation_result(42, "NEW_ID")
         await feed(message_update("hello", uid=42), dispatcher_with_gifs)
         await dispatcher_with_gifs.api.close_session()
-        assert telegram.sent == ["Привет"]
-        assert not telegram.bodies("sendAnimation")
+        (sent,) = telegram.bodies("sendAnimation")
+        assert sent["animation"] == "<file:hello.mp4>"
+        assert sent["caption"] == "Здравствуйте"
 
     async def test_known_gif_is_sent_without_database(
         self, feed, telegram, dispatcher_with_gifs, session_factory, tmp_path

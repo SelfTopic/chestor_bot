@@ -159,6 +159,7 @@ async def test_new_chat_speaks_the_adders_language_and_keeps_it(feed, session_fa
 
     english = load_texts(DIALOGS_DIR / "en")[Dialogs.moderation.bot_added().key].options()
     hint = only_text(Dialogs.language.hint())
+    assert "/tone" in greeting
     assert greeting in {f"{text}\n\n{hint}" for text in english}
     assert await chat_language(session_factory) == "en"
 

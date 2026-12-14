@@ -40,6 +40,7 @@ class TestBotAdded:
 
         (sent,) = telegram.sent
         hint = only_text(Dialogs.language.hint())
+        assert "/tone" in sent and only_text(Dialogs.tone.polite()) in sent
         assert sent in {f"{text}\n\n{hint}" for text in phrase_texts(Dialogs.moderation.bot_added())}
 
     async def test_bot_leave_transition_has_no_handler(self, feed):

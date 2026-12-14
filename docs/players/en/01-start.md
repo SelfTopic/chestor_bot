@@ -34,8 +34,8 @@ events and giveaways. Without a subscription the bot shows two buttons instead o
 
 ### tone (/tone)
 
-Choose Polite or Rough. Rough is the default. In Polite mode the bot skips roasts
-and random GIFs attached to replies. Only admins can set the group tone.
+Choose Polite or Rough. Rough is the default. In Polite mode the bot skips roasts.
+Both modes use the same GIFs. Only admins can set the group tone.
 Your private setting is independent of your language and group settings.
 
 ### language (/lang)
