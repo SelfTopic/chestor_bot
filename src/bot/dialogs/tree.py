@@ -4128,8 +4128,32 @@ class _NotifyDialogs:
 
 
 class _ProfileDialogs:
+    def activity(self) -> Line:
+        return Line("profile.activity", {})
+
+    def additions(self, *, count: object) -> Line:
+        return Line("profile.additions", {"count": count})
+
     def card(self, *, balance: object, name: object, race: object) -> Line:
         return Line("profile.card", {"balance": balance, "name": name, "race": race})
+
+    def counts(self, *, today: object, total: object, week: object) -> Line:
+        return Line("profile.counts", {"today": today, "total": total, "week": week})
+
+    def money(self, *, amount: object) -> Line:
+        return Line("profile.money", {"amount": amount})
+
+    def more_awards(self) -> Line:
+        return Line("profile.more_awards", {})
+
+    def race_hint(self) -> Line:
+        return Line("profile.race_hint", {})
+
+    def tenure(self, *, date: object, days: object) -> Line:
+        return Line("profile.tenure", {"date": date, "days": days})
+
+    def unknown_date(self) -> Line:
+        return Line("profile.unknown_date", {})
 
     def unknown_race(self) -> Line:
         return Line("profile.unknown_race", {})
@@ -6147,7 +6171,15 @@ PLACEHOLDERS: dict[str, frozenset[str]] = {
     "notify.health_full": frozenset(),
     "notify.hunger": frozenset({"threshold"}),
     "notify.level_up": frozenset({"cheston", "level", "rc", "stat_changes"}),
+    "profile.activity": frozenset(),
+    "profile.additions": frozenset({"count"}),
     "profile.card": frozenset({"balance", "name", "race"}),
+    "profile.counts": frozenset({"today", "total", "week"}),
+    "profile.money": frozenset({"amount"}),
+    "profile.more_awards": frozenset(),
+    "profile.race_hint": frozenset(),
+    "profile.tenure": frozenset({"date", "days"}),
+    "profile.unknown_date": frozenset(),
     "profile.unknown_race": frozenset(),
     "promo.activated": frozenset({"name", "rewards"}),
     "promo.already": frozenset({"name"}),

@@ -59,6 +59,17 @@ balance:
     - '💵 {name}, твой баланс: {balance} CheSton. Трать с умом, лудик.'
     - '💵 {name}, в кармане {balance} CheSton. Пересчитай, если не веришь.'
 profile:
+  tenure: 'В чате {days} дн. · с {date}'
+  unknown_date: Дата вступления неизвестна
+  money: '💰 Баланс · {amount}'
+  activity: Сообщения в этом чате
+  counts: |-
+    Сегодня {today}
+    За неделю {week}
+    За всё время {total}
+  additions: 'Добавлено участников · {count}'
+  more_awards: Все награды · «награды»
+  race_hint: Расовый профиль · /race_profile
   unknown_race: Ээээ.. Пока неясно что это такое.
   card: |-
     ❕ Твой профиль:

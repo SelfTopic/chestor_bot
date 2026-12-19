@@ -60,6 +60,17 @@ balance:
     - '💵 {name}, your balance: {balance} CheSton. Spend it wisely, degenerate.'
     - '💵 {name}, {balance} CheSton in your pocket. Count it if you don''t believe me.'
 profile:
+  tenure: 'In this chat for {days} days · since {date}'
+  unknown_date: Join date unknown
+  money: '💰 Balance · {amount}'
+  activity: Messages in this chat
+  counts: |-
+    Today {today}
+    This week {week}
+    All time {total}
+  additions: 'Members added · {count}'
+  more_awards: All awards · “awards”
+  race_hint: Race profile · /race_profile
   unknown_race: Uhhh.. No idea what that is yet.
   card: |-
     ❕ Your profile:

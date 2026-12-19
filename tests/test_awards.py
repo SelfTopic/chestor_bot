@@ -160,8 +160,14 @@ async def test_profile_count_is_local_including_ghoul(send, telegram, session_fa
     await send("наградить Друг", chat=CHAT, reply_to_uid=RECIPIENT)
     line = only_text(A.profile(count=1))
     for command in ["профиль", "распрофиль"]:
-        (card,) = await send(command, chat=CHAT, uid=RECIPIENT)
-        assert line in card
+        replies = await send(command, chat=CHAT, uid=RECIPIENT)
+        if command == "профиль":
+            body, = telegram.bodies("sendRichMessage")
+            texts = rich_texts(body)
+            assert any(line in part for part in texts)
+            assert any("Друг" in part for part in texts)
+        else:
+            assert line in replies[0]
         (private,) = await send(command, uid=RECIPIENT)
         assert line not in private
     async with session_factory() as session:

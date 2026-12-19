@@ -192,3 +192,20 @@ def invite_link_dict() -> dict[str, Any]:
         "is_primary": False,
         "is_revoked": False,
     }
+
+
+async def test_profile_counts_distinct_direct_additions(feed, telegram, send):
+    from .conftest import rich_texts
+
+    await _seed_chat(feed, telegram)
+    for uid, extra in [(43, {}), (43, {}), (44, {"via_join_request": True}),
+                       (45, {"invite_link": invite_link_dict()})]:
+        event = chat_member_update(uid, GROUP, "left", "member")
+        event["chat_member"].update({"from": user_dict(42, "Вася"), **extra})
+        await feed(event)
+    await send("профиль", chat=GROUP, uid=42)
+    body, = telegram.bodies("sendRichMessage")
+    texts = rich_texts(body)
+    assert only_text(Dialogs.profile.additions(count=1)) in texts
+    assert only_text(Dialogs.profile.unknown_date()) in texts
+    assert only_text(Dialogs.profile.counts(today=2, week=2, total=2)) in texts

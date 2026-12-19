@@ -9,6 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...database.models import ChatMessageHour, ChatParticipant, User
+from ...database.models.chat_participant import ChatAddition
 
 
 def in_chat(chat_id: int, telegram_id: Any) -> ColumnElement[bool]:
@@ -82,6 +83,22 @@ class ChatParticipantRepository:
             )
         )
         await self.session.execute(stmt)
+
+    async def record_addition(self, chat_id: int, added_by: int, telegram_id: int) -> None:
+        await self.session.execute(
+            insert(ChatAddition)
+            .values(chat_id=chat_id, added_by=added_by, telegram_id=telegram_id)
+            .on_conflict_do_nothing()
+        )
+
+    async def profile(self, chat_id: int, telegram_id: int) -> tuple[ChatParticipant | None, int]:
+        participant = await self.session.get(ChatParticipant, (chat_id, telegram_id))
+        count = await self.session.scalar(
+            select(func.count()).select_from(ChatAddition).where(
+                ChatAddition.chat_id == chat_id, ChatAddition.added_by == telegram_id
+            )
+        )
+        return participant, count or 0
 
     async def remove(self, chat_id: int, telegram_id: int) -> None:
         await self.session.execute(

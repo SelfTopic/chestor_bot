@@ -45,6 +45,12 @@ class NewChatMemberHandler(ChatMemberHandler[AppContext[ChatMemberUpdated]]):
                 username=member.username,
                 joined_at=datetime.fromtimestamp(event.date, timezone.utc).replace(tzinfo=None),
                 join_method=self.join_method(),
+                added_by=(
+                    event.user.id
+                    if not event.user.is_bot and not event.via_join_request
+                    and not event.via_chat_folder_invite_link and event.invite_link is None
+                    else None
+                ),
             )
 
         if not chat.welcome_message:

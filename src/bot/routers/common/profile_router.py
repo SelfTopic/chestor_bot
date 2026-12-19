@@ -8,11 +8,14 @@ from src.bot.utils import format_amount
 from ...context import AppContext
 from ..profile_awards import award_line, with_awards
 from ..types import UserMessage
+from .chat_profile import chat_profile
 
 
 class ProfileHandler(MessageHandler[AppContext[UserMessage]]):
     query = (
-        Text("профиль", ignore_case=True) | Text("profile", ignore_case=True) | Command("profile")
+        Text("профиль", ignore_case=True)
+        | Text("profile", ignore_case=True)
+        | Command("profile")
     ) & HasUser()
 
     async def handle(self) -> None:
@@ -24,8 +27,22 @@ class ProfileHandler(MessageHandler[AppContext[UserMessage]]):
 
         balance = await self.ctx.user_service.balance(user.telegram_id)
         name = await self.ctx.name(user.telegram_id, user.full_name)
-        card = Dialogs.profile.card(name=name, race=race_name, balance=format_amount(balance))
-        await self.ctx.say(with_awards(card, await award_line(self.ctx, user.telegram_id)))
+        if self.ctx.nickname_chat is not None:
+            await chat_profile(
+                self.ctx,
+                self.ctx.nickname_chat,
+                user.telegram_id,
+                name,
+                self.ctx.text(race_name),
+                balance,
+            )
+            return
+        card = Dialogs.profile.card(
+            name=name, race=race_name, balance=format_amount(balance)
+        )
+        await self.ctx.say(
+            with_awards(card, await award_line(self.ctx, user.telegram_id))
+        )
 
 
 class ProfileRouter(BaseRouter[AppContext]):

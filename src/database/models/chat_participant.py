@@ -59,3 +59,15 @@ class ChatNickname(Base):
     nickname: Mapped[str] = mapped_column(String(NICKNAME_MAX_LENGTH), nullable=False)
 
     set_at: Mapped[datetime] = mapped_column(nullable=False, server_default=func.now())
+
+
+class ChatAddition(Base):
+    __tablename__ = "chat_additions"
+
+    chat_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(Chat.telegram_id, ondelete="CASCADE"), primary_key=True
+    )
+    added_by: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    telegram_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(User.telegram_id, ondelete="CASCADE"), primary_key=True
+    )

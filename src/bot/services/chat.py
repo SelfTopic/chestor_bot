@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from ...database.models import Chat, User
+from ...database.models import Chat, ChatParticipant, User
 from ..exceptions import ChatTextLengthError
 from ..repositories import (
     ChatParticipantRepository,
@@ -73,6 +73,7 @@ class ChatService(Base):
         username: Optional[str],
         joined_at: datetime,
         join_method: str,
+        added_by: int | None = None,
     ) -> None:
         # Вход в чат не проходит через SyncEntitiesMiddleware, а участник ссылается на User.
         await self.user_repository.upsert(
@@ -87,6 +88,12 @@ class ChatService(Base):
             joined_at=joined_at,
             join_method=join_method,
         )
+
+        if added_by is not None and added_by != telegram_id:
+            await self.chat_participant_repository.record_addition(chat_id, added_by, telegram_id)
+
+    async def profile(self, chat_id: int, telegram_id: int) -> tuple[ChatParticipant | None, int]:
+        return await self.chat_participant_repository.profile(chat_id, telegram_id)
 
     async def remove_participant(self, chat_id: int, telegram_id: int) -> None:
         await self.chat_participant_repository.remove(chat_id, telegram_id)
