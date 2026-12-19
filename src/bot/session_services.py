@@ -31,6 +31,7 @@ from .repositories import (
 )
 from .game_configs import QUIZ_CONFIG
 from .repositories.fight import FightRepository
+from .repositories.award import AwardRepository
 from .repositories.nickname import NicknameRepository
 from .repositories.user_names import UserNameRepository
 from .services import (
@@ -58,6 +59,7 @@ from .services.language import LanguageService
 from .services.ghoul_game import CoffeeService
 from .services.level_up import LevelUpService
 from .services.moderation import ModerationService
+from .services.award import AwardService
 from .services.nickname import NicknameService
 from .services.notify import Notifier
 from .services.promo import PromoService
@@ -346,6 +348,10 @@ class SessionServices:
     @cached_property
     def broadcast_service(self) -> BroadcastService:
         return BroadcastService(self.user_repository, self.chat_repository, self.notifier)
+
+    @cached_property
+    def award_service(self) -> AwardService:
+        return AwardService(AwardRepository(self.session))
 
     @cached_property
     def nickname_service(self) -> NicknameService:

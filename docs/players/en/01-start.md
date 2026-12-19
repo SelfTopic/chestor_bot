@@ -75,3 +75,35 @@ It searches by command name, a part of it works too: `/help coffee` finds **drin
 ### bot (chestor)
 
 Just write **bot** and the bot answers.
+
+## 🏆 Chat awards
+
+### award
+
+Anyone in a group can give another member a permanent award. Reply to their message
+or put their @username or Telegram ID before the title.
+
+```
+award @username 🎰 High roller
+For the boldest bet of the evening
+```
+
+The first emoji becomes the badge. Skip it to use 🥇. The title can have up to 32
+characters. Add an optional description of up to 256 characters on the next line.
+You can give one award every 30 seconds per chat. You cannot award yourself or a bot.
+
+### my awards, awards
+
+**My awards** shows your awards in this chat. Reply with **awards** or type
+**awards @username** to see a member's awards. Tap a title to see the description,
+author and date. The newest awards come first, ten per page. Your profile shows
+the count in this group. Awards stay with you if you leave and rejoin.
+
+### remove award, clear awards
+
+**Remove award 2** removes your award #2. The number before the badge stays the same
+when the list changes. **Clear awards** asks for confirmation before removing all of them.
+
+Admins can remove someone else's awards by replying to the recipient or typing
+**remove award 2 @username** or **clear awards @username**. Giving an award does not
+grant permission to revoke it.

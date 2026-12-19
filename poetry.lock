@@ -673,6 +673,21 @@ files = [
 python-dotenv = "*"
 
 [[package]]
+name = "emoji"
+version = "2.16.0"
+description = "Emoji for Python"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = [
+    {file = "emoji-2.16.0-py3-none-any.whl", hash = "sha256:c4230d80640def9071599ff56b1b5950fe13a2a94c0da98c5deab12431b24330"},
+    {file = "emoji-2.16.0.tar.gz", hash = "sha256:ff9e9b1c48389ef78ed1787e7693c555e84e6bb9bac16be1fd65e1616dbf80c8"},
+]
+
+[package.extras]
+dev = ["coverage", "pytest (>=7.4.4)"]
+
+[[package]]
 name = "execnet"
 version = "2.1.2"
 description = "execnet: rapid multi-Python deployment"
@@ -3046,4 +3061,4 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.15"
-content-hash = "7e7051ddf4e3558f90c7b118583cc7c98deada4b2fab3e70e38f3e3bf831ca6a"
+content-hash = "1f2d1fadeb7ef5b4cf1cbd98b0715908b838fc7aa9e243d114286256e6fa4fbe"

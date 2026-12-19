@@ -7,6 +7,7 @@ from src.bot.dialogs import Dialogs
 from src.database.models import Ghoul, User
 
 from ....context import AppContext
+from ...profile_awards import award_line, with_awards
 from ...rich import answer_rich_or_text
 from ...types import UserMessage
 from .card import BattleStats, plain_profile, rich_profile
@@ -42,8 +43,10 @@ class GhoulProfileHandler(MessageHandler[AppContext[UserMessage]]):
         ghoul_service = self.ctx.ghoul_service
         name = await self.ctx.name(user.telegram_id, user.full_name)
 
+        awards = await award_line(self.ctx, user.telegram_id)
+
         if ghoul.is_dead:
-            await self.ctx.say(Dialogs.ghoul.dead_profile(name=name))
+            await self.ctx.say(with_awards(Dialogs.ghoul.dead_profile(name=name), awards))
             return
 
         power = ghoul_service.calculate_power(ghoul)
@@ -52,11 +55,9 @@ class GhoulProfileHandler(MessageHandler[AppContext[UserMessage]]):
 
         await answer_rich_or_text(
             self.ctx.message,
-            rich_profile(
-                self.ctx, name, ghoul, ghoul_service, danger_rank, power, stats
-            ),
+            rich_profile(self.ctx, name, ghoul, ghoul_service, danger_rank, power, stats, awards),
             lambda: plain_profile(
-                self.ctx, name, ghoul, ghoul_service, danger_rank, power, stats
+                self.ctx, name, ghoul, ghoul_service, danger_rank, power, stats, awards
             ),
             what="ghoul profile",
         )

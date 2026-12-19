@@ -1,4 +1,5 @@
 from .active_battle import ActiveBattle
+from .award import ChatAward, ChatAwardCounter
 from .balances_log import BalancesLog
 from .base import Base
 from .battle import Battle
@@ -48,6 +49,8 @@ __all__ = [
     "ChartMachine",
     "ChartRound",
     "Chat",
+    "ChatAward",
+    "ChatAwardCounter",
     "ChatNickname",
     "ChatParticipant",
     "NICKNAME_MAX_LENGTH",

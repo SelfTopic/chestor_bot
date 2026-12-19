@@ -1,4 +1,4 @@
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 from selfrot import CommandArgs, MessageHandler
 from selfrot.exceptions import CommandArgsError
@@ -56,6 +56,9 @@ class RepliedTargetHandler(_TargetErrors, MessageHandler[TContext], Generic[TArg
 class TargetArgs(CommandArgs):
     target: str
 
+    def for_mention(self, name: str) -> Self | None:
+        return self
+
 
 TTargetArgs = TypeVar("TTargetArgs", bound=TargetArgs)
 
@@ -73,8 +76,11 @@ class ExplicitTargetHandler(
         # Кликабельное имя человека без ника несёт его id: искать в базе не нужно.
         mentioned = self.ctx.mentions()
         if mentioned:
-            await self.perform(mentioned[0][1].id, args)
-            return
+            name, person = mentioned[0]
+            targeted = args.for_mention(name)
+            if targeted is not None:
+                await self.perform(person.id, targeted)
+                return
 
         user = await find_user(self.ctx.user_service, args.target)
         if user is None:

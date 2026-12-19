@@ -1,0 +1,34 @@
+awards:
+  group: Awards are only available in groups.
+  give_usage: |-
+    Reply with “award 🎰 High roller” or type “award @username 🎰 High roller”.
+    Add an optional description on the next line.
+  list_usage: Type “my awards”, “awards @username” or reply with “awards”.
+  remove_usage: Type “remove award 1”. For someone else, reply to their message or add their @username after the number.
+  clear_usage: Type “clear awards” for yourself or “clear awards @username” for another member.
+  person: Only personal accounts can give awards to other members of this chat.
+  same_user: You cannot give yourself an award.
+  title_limit: Enter a title of 1 to {limit} characters after the emoji.
+  description_limit: Shorten the description to {limit} characters.
+  cooldown: You can give one award every {seconds} seconds in this chat.
+  given: '{icon} {author} gives “{title}” to {name} (#{number}).'
+  heading: 🏆 Awards for
+  author: 'Awarded by:'
+  date: 'Date awarded:'
+  empty: '{name} has no awards in this chat yet.'
+  forbidden: Only the recipient or a chat admin can remove an award.
+  missing: No award with that number was found.
+  removed: 🗑 Removed “{title}”.
+  ask: 'Remove all awards for {name} in this chat? This cannot be undone.'
+  confirm: Remove all
+  cancel: Cancel
+  cancelled: Awards kept.
+  cleared: '🗑 Awards removed: {count}.'
+  wrong_user: Only the person who requested this can confirm or cancel.
+  profile: '🏅 Awards: {count}'
+  with_profile: |-
+    {card}
+    {awards}
+  previous: ◀️
+  next: ▶️
+  pages: '{current} / {total}'

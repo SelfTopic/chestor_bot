@@ -18,6 +18,7 @@ from src.bot.utils import calculate_kagune, get_hunger_tier, level_progress_bar
 from src.database.models import Ghoul
 
 from ....context import AppContext
+from ...profile_awards import with_awards
 from ...rich import paragraph
 
 
@@ -44,6 +45,7 @@ def rich_profile(
     danger_rank: str,
     power: int,
     stats: BattleStats,
+    awards: Line | None = None,
 ) -> InputRichMessage:
     tier = get_hunger_tier(ghoul.hunger)
     phrases = Dialogs.ghoul.rich_profile
@@ -76,11 +78,10 @@ def rich_profile(
             size=3,
         ),
         line(phrases.level(level=ghoul.level)),
-        paragraph(
-            f"{level_progress_bar(ghoul.level_progress)} {round(ghoul.level_progress)}%"
-        ),
+        paragraph(f"{level_progress_bar(ghoul.level_progress)} {round(ghoul.level_progress)}%"),
         line(phrases.hunger(hunger=ghoul.hunger, tier=HUNGER_NAMES[tier.key])),
         line(phrases.rc(rc=ghoul.rc_money)),
+        *([line(awards)] if awards else []),
         InputRichBlockDetails(
             summary=ctx.text(phrases.kagune_types()),
             blocks=[InputRichBlockList(items=kagune_items)],
@@ -99,9 +100,7 @@ def rich_profile(
         line(phrases.ghouls(count=ghoul.eat_ghouls)),
         line(phrases.fights(total=stats.total, wins=stats.wins, losses=stats.losses)),
         line(
-            phrases.mob_fights(
-                total=stats.mob_total, wins=stats.mob_wins, losses=stats.mob_losses
-            )
+            phrases.mob_fights(total=stats.mob_total, wins=stats.mob_wins, losses=stats.mob_losses)
         ),
         InputRichBlockDivider(),
         line(phrases.kakuja(status=kakuja_status(ghoul))),
@@ -119,32 +118,32 @@ def plain_profile(
     danger_rank: str,
     power: int,
     stats: BattleStats,
+    awards: Line | None = None,
 ) -> str:
-    return ctx.text(
-        Dialogs.ghoul.profile(
-            name=name,
-            strength=ghoul.strength,
-            snap_count=ghoul.snap_count,
-            kagune_type=KAGUNE_NAMES[calculate_kagune(ghoul.kagune_type_bit)[0]],
-            health=ghoul.health,
-            max_health=ghoul.max_health,
-            coffee_count=ghoul.coffee_count,
-            strength_kagune=ghoul_service.total_kagune_strength(ghoul),
-            rc_count=ghoul.rc_money,
-            regeneration=ghoul.regeneration,
-            eat_ghouls=ghoul.eat_ghouls,
-            eat_humans=ghoul.eat_humans,
-            dexterity=ghoul.dexterity,
-            speed=ghoul.speed,
-            is_kakuja=kakuja_status(ghoul),
-            level=ghoul.level,
-            power=power,
-            danger_rank=danger_rank,
-            wins=stats.wins,
-            losses=stats.losses,
-            total_battles=stats.total,
-            mob_wins=stats.mob_wins,
-            mob_losses=stats.mob_losses,
-            mob_battles=stats.mob_total,
-        )
+    card = Dialogs.ghoul.profile(
+        name=name,
+        strength=ghoul.strength,
+        snap_count=ghoul.snap_count,
+        kagune_type=KAGUNE_NAMES[calculate_kagune(ghoul.kagune_type_bit)[0]],
+        health=ghoul.health,
+        max_health=ghoul.max_health,
+        coffee_count=ghoul.coffee_count,
+        strength_kagune=ghoul_service.total_kagune_strength(ghoul),
+        rc_count=ghoul.rc_money,
+        regeneration=ghoul.regeneration,
+        eat_ghouls=ghoul.eat_ghouls,
+        eat_humans=ghoul.eat_humans,
+        dexterity=ghoul.dexterity,
+        speed=ghoul.speed,
+        is_kakuja=kakuja_status(ghoul),
+        level=ghoul.level,
+        power=power,
+        danger_rank=danger_rank,
+        wins=stats.wins,
+        losses=stats.losses,
+        total_battles=stats.total,
+        mob_wins=stats.mob_wins,
+        mob_losses=stats.mob_losses,
+        mob_battles=stats.mob_total,
     )
+    return ctx.text(with_awards(card, awards))

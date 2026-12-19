@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import BigInteger, ForeignKey, String, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -35,6 +35,7 @@ class ChatParticipant(Base):
     messages_week: Mapped[int] = mapped_column(nullable=False, default=0)
     messages_month: Mapped[int] = mapped_column(nullable=False, default=0)
 
+    last_award_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     joined_at: Mapped[Optional[datetime]] = mapped_column(nullable=True)
     join_method: Mapped[Optional[str]] = mapped_column(nullable=True)
 

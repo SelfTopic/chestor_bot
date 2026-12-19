@@ -668,6 +668,112 @@ class _AnimeDialogs:
         return Line("anime.video", {"caption": caption})
 
 
+class _AwardsDialogs:
+    def ask(self, *, name: object) -> Line:
+        return Line("awards.ask", {"name": name})
+
+    def author(self) -> Line:
+        return Line("awards.author", {})
+
+    def cancel(self) -> Line:
+        return Line("awards.cancel", {})
+
+    def cancelled(self) -> Line:
+        return Line("awards.cancelled", {})
+
+    def clear_usage(self) -> Line:
+        return Line("awards.clear_usage", {})
+
+    def cleared(self, *, count: object) -> Line:
+        return Line("awards.cleared", {"count": count})
+
+    def confirm(self) -> Line:
+        return Line("awards.confirm", {})
+
+    def cooldown(self, *, seconds: object) -> Line:
+        return Line("awards.cooldown", {"seconds": seconds})
+
+    def date(self) -> Line:
+        return Line("awards.date", {})
+
+    def description_limit(self, *, limit: object) -> Line:
+        return Line("awards.description_limit", {"limit": limit})
+
+    def empty(self, *, name: object) -> Line:
+        return Line("awards.empty", {"name": name})
+
+    def forbidden(self) -> Line:
+        return Line("awards.forbidden", {})
+
+    def give_usage(self) -> Line:
+        return Line("awards.give_usage", {})
+
+    def given(
+        self,
+        *,
+        author: object,
+        icon: object,
+        name: object,
+        number: object,
+        title: object,
+    ) -> Line:
+        return Line(
+            "awards.given",
+            {
+                "author": author,
+                "icon": icon,
+                "name": name,
+                "number": number,
+                "title": title,
+            },
+        )
+
+    def group(self) -> Line:
+        return Line("awards.group", {})
+
+    def heading(self) -> Line:
+        return Line("awards.heading", {})
+
+    def list_usage(self) -> Line:
+        return Line("awards.list_usage", {})
+
+    def missing(self) -> Line:
+        return Line("awards.missing", {})
+
+    def next(self) -> Line:
+        return Line("awards.next", {})
+
+    def pages(self, *, current: object, total: object) -> Line:
+        return Line("awards.pages", {"current": current, "total": total})
+
+    def person(self) -> Line:
+        return Line("awards.person", {})
+
+    def previous(self) -> Line:
+        return Line("awards.previous", {})
+
+    def profile(self, *, count: object) -> Line:
+        return Line("awards.profile", {"count": count})
+
+    def remove_usage(self) -> Line:
+        return Line("awards.remove_usage", {})
+
+    def removed(self, *, title: object) -> Line:
+        return Line("awards.removed", {"title": title})
+
+    def same_user(self) -> Line:
+        return Line("awards.same_user", {})
+
+    def title_limit(self, *, limit: object) -> Line:
+        return Line("awards.title_limit", {"limit": limit})
+
+    def with_profile(self, *, awards: object, card: object) -> Line:
+        return Line("awards.with_profile", {"awards": awards, "card": card})
+
+    def wrong_user(self) -> Line:
+        return Line("awards.wrong_user", {})
+
+
 class _BannedDialogs:
     def forever(self) -> Line:
         return Line("banned.forever", {})
@@ -4898,6 +5004,7 @@ class _WordleDialogs:
 class _Dialogs:
     admin = _AdminDialogs()
     anime = _AnimeDialogs()
+    awards = _AwardsDialogs()
     banned = _BannedDialogs()
     chart = _ChartDialogs()
     coffee = _CoffeeDialogs()
@@ -5116,6 +5223,35 @@ PLACEHOLDERS: dict[str, frozenset[str]] = {
     "anime.timeout": frozenset(),
     "anime.usage": frozenset(),
     "anime.video": frozenset({"caption"}),
+    "awards.ask": frozenset({"name"}),
+    "awards.author": frozenset(),
+    "awards.cancel": frozenset(),
+    "awards.cancelled": frozenset(),
+    "awards.clear_usage": frozenset(),
+    "awards.cleared": frozenset({"count"}),
+    "awards.confirm": frozenset(),
+    "awards.cooldown": frozenset({"seconds"}),
+    "awards.date": frozenset(),
+    "awards.description_limit": frozenset({"limit"}),
+    "awards.empty": frozenset({"name"}),
+    "awards.forbidden": frozenset(),
+    "awards.give_usage": frozenset(),
+    "awards.given": frozenset({"author", "icon", "name", "number", "title"}),
+    "awards.group": frozenset(),
+    "awards.heading": frozenset(),
+    "awards.list_usage": frozenset(),
+    "awards.missing": frozenset(),
+    "awards.next": frozenset(),
+    "awards.pages": frozenset({"current", "total"}),
+    "awards.person": frozenset(),
+    "awards.previous": frozenset(),
+    "awards.profile": frozenset({"count"}),
+    "awards.remove_usage": frozenset(),
+    "awards.removed": frozenset({"title"}),
+    "awards.same_user": frozenset(),
+    "awards.title_limit": frozenset({"limit"}),
+    "awards.with_profile": frozenset({"awards", "card"}),
+    "awards.wrong_user": frozenset(),
     "balance": frozenset({"balance", "name"}),
     "banned.forever": frozenset(),
     "banned.no_reason": frozenset(),

@@ -6,6 +6,7 @@ from src.bot.dialogs.vocab import RACE_NAMES
 from src.bot.utils import format_amount
 
 from ....context import AppContext
+from ...profile_awards import award_line, with_awards
 from ...types import UserMessage
 
 
@@ -25,8 +26,7 @@ class RaceProfileHandler(MessageHandler[AppContext[UserMessage]]):
 
         balance = await self.ctx.user_service.balance(user.telegram_id)
         name = await self.ctx.name(user.telegram_id, user.full_name)
-        await self.ctx.say(
-            Dialogs.profile.card(
-                name=name, race=RACE_NAMES[race], balance=format_amount(balance)
-            )
+        card = Dialogs.profile.card(
+            name=name, race=RACE_NAMES[race], balance=format_amount(balance)
         )
+        await self.ctx.say(with_awards(card, await award_line(self.ctx, user.telegram_id)))
