@@ -98,6 +98,8 @@ you leave the chat and come back.
 
 ### /help
 
+Describe your goal in your own words, for example `/help how do I restore health`.
+
 Help right inside the bot.
 
 - `/help` lists the sections with links to the docs channel.

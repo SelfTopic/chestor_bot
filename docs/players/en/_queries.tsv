@@ -1,0 +1,95 @@
+/ache_voobche_delat	getting started	first steps
+/start	activate bot	private messages
+channel subscription	subscribe channel	verify subscription
+tone (/tone)	change speaking style
+language (/lang)	change language
+profile (/profile)	view account	player card
+nick, -nick (/nick)	change nickname	rename myself
+/help	command list	show manual
+bot (chestor)	ask a question
+award	give medal
+my awards, awards	show medals
+remove award, clear awards	delete medal
+wordle (/wordle)	guess word
+quiz (/quiz)	trivia game
+bot pick	choose option
+bot who	who in chat
+bot random member	choose random person
+bot number	random number
+calculator (example)	calculate expression
+quote	quote message
+top / stats	chat activity
+grow kagune	become ghoul
+race profile (/race_profile)	check race
+kagune (/kagune)	view kagune
+train	work out
+combat power (cp)	increase strength
+level	level up	gain experience
+kagune types	kagune variants
+evolution / mutation	mutate	evolve
+top snap	snap leaderboard
+top cp	strongest players
+top kagune	kagune leaderboard
+death	revive	died	dead
+promo	redeem code
+hunger	hungry	starving
+eat human	eat someone	feed
+regen	restore health	heal	recover hp
+reminders	disable notifications	enable alerts
+fight mob	kill monster
+duel	challenge opponent
+fight limits	daily fights	battle cooldown
+how a fight goes	combat mechanics
+cult hashtags	cult tags
+bal	check balance	wallet
+top bal	richest players
+snap	earn money	make coins
+drink coffee	have coffee
+send / pay (/transfer)	transfer money	give coins	send money to friend
+video links (tiktok, youtube)	download video
+song	download music	find song
+shazam	identify song	recognize music
+/anime (anime)	find anime
+1000-7	thousand minus seven
+/rich (rich, markdown)	format text
+mute (/mute)	silence member	prevent speaking
+unmute (/unmute)	allow speaking	remove mute
+ban (/ban)	block member
+unban (/unban)	unblock member
+kick (/kick)	expel member
+warn (/warn)	issue warning
+unwarn (/unwarn)	remove warning
+warns (/warns)	show warnings
+mutelist, banlist, warnlist, kicklist (/mutelist, /banlist, /warnlist, /kicklist)	punishment list
+/warn_limit	warning limit
+/warn_action	warning punishment
+/warn_expiry	warning expiration
+/mute_default	mute duration
+/ban_default	ban duration
+/moderation_voice	moderation style
+moderation settings (/moderation)	configure moderation
+/set_admin_chat	admin chat
+new welcome	greet newcomers
+new goodbye	farewell message
+new rules	edit rules
+rules	read rules
+rp commands	roleplay actions
+/all_rp	list roleplay
+/set_rp	create roleplay
+/del_rp	delete roleplay
+marry (wedding)	get married	propose
+family	show family
+families	list families
+family name	rename family
+divorce	end marriage
+jet (/jet)	play plane
+machine screen	jet display
+bet	plane wager
+auto cash-out	automatic withdrawal
+cash out	collect winnings
+odds	winning probability
+questions (jet)	jet faq
+bet (roulette)	roulette wager
+machine screen (roulette)	roulette display
+colors and chances	red black green
+questions (roulette)	roulette faq

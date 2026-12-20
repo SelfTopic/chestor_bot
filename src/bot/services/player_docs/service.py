@@ -17,6 +17,7 @@ from .pages import (
     relevant,
     suggest,
 )
+from .search import topic_index
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,11 @@ class PlayerDocsService:
 
     def find(self, query: str) -> DocTopic | DocPage | None:
         return find(self.pages(), query)
+
+    def related(self, query: str) -> list[DocTopic]:
+        path = self._folder / "_queries.tsv"
+        examples = path.read_text("utf-8") if path.is_file() else ""
+        return topic_index(tuple(self.pages()), examples).rank(query)
 
     def suggest(self, query: str) -> list[str]:
         return suggest(self.pages(), query)

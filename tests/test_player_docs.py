@@ -13,6 +13,7 @@ from src.bot.services.notify import TelegramDocsChannel
 from src.bot.services.player_docs import PlayerDocsService, load_pages
 from src.bot.services.player_docs.battles import battle_topics
 from src.bot.services.player_docs.pages import load_contents_template, normalize, topics
+from src.bot.services.player_docs.search import topic_index
 from src.config import settings
 
 from .conftest import button_data, callback_update, message_update, only_text
@@ -323,9 +324,19 @@ async def test_help_offers_both_opponents(feed, send, telegram, query):
         ("ru", "бой", "⚔️ Бои и дуэли"),
         ("en", "fight a friend", "duel"),
         ("en", "attack a mob", "fight mob"),
+        ("ru", "как передать другу деньги", "кинуть"),
+        ("ru", "где посмотреть мои деньги", "бал"),
+        ("ru", "как отменить предупреждение", "снять варн"),
+        ("ru", "как мне вылечиться", "реген"),
+        ("ru", "хочу выйти замуж", "брак"),
+        ("ru", "как получить больше опыта", "уровень"),
+        ("ru", "как снять предупреждение", "снять варн"),
+        ("ru", "сколько боёв в день", "лимиты боёв"),
+        ("en", "how do I restore health", "regen"),
+        ("en", "how to send coins to a friend", "send"),
     ],
 )
-async def test_help_opens_matching_battle_topic(feed, telegram, lang, question, heading):
+async def test_help_opens_matching_topic(feed, telegram, lang, question, heading):
     update = message_update(f"/help {question}")
     update["message"]["from"]["language_code"] = lang
     await feed(update)
@@ -340,3 +351,18 @@ async def test_help_opens_matching_battle_topic(feed, telegram, lang, question, 
 )
 def test_unrelated_questions_do_not_suggest_starting_a_fight(query):
     assert not battle_topics(query, russian=True)
+
+
+@pytest.mark.parametrize("folder", [Path("docs/players"), Path("docs/players/en")])
+def test_search_examples_cover_each_topic(folder):
+    pages = tuple(load_pages(folder))
+    examples = (folder / "_queries.tsv").read_text()
+    model = topic_index(pages, examples)
+    rows = [line.split("\t") for line in examples.splitlines()]
+    assert sorted(row[0] for row in rows) == sorted(t.heading for p in pages for t in topics(p))
+    for title, *questions in rows:
+        assert questions
+        for question in questions:
+            assert title in [t.heading for t in model.rank(question)], question
+    for noise in ("привет", "я люблю тебя", "погода на завтра", "не хочу драться", "hello", "xyz"):
+        assert not model.rank(noise)
