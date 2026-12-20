@@ -14,9 +14,43 @@ exactly as in the subsection headings.
    and reminders.
 2. Subscribe to the [@chestor_channel](https://t.me/chestor_channel) channel: the game won't
    open without a subscription.
-3. **grow kagune** to become a ghoul.
-4. **snap** for your first money.
+3. **snap** for your first money.
+4. **grow kagune** to become a ghoul.
 5. **race profile** to see what you've become.
+
+### /ache_voobche_delat
+
+Send these commands one at a time, without a slash. Start with `snap`.
+
+<details>
+<summary>snap — earn your first CheSton</summary>
+
+Send `snap` to earn **500–1,500 CheSton** every 10 minutes. After 100 snaps you unlock `drink coffee`.
+</details>
+
+<details>
+<summary>grow kagune — become a ghoul</summary>
+
+Send `grow kagune` to get a random kagune type. Then spend CheSton to increase its power by one every 10 minutes.
+</details>
+
+<details>
+<summary>fight mob — earn experience</summary>
+
+Send `fight mob` to face a random opponent. Win to earn experience and CheSton. A loss costs you health. You can fight again after 10 minutes.
+</details>
+
+<details>
+<summary>train — improve your stats</summary>
+
+Send `train` **in a private chat** with the bot. Pick a stat and check its price in CheSton. For example, increase strength to deal more damage.
+</details>
+
+<details>
+<summary>race profile — check your progress</summary>
+
+Send `race profile` to see your level, kagune power and stats. Check your health and hunger before a fight.
+</details>
 
 ### /start
 

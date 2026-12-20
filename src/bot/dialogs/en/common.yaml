@@ -3,27 +3,39 @@ start:
     - |-
       Hi, {name}! Welcome to the world of Tokyo Ghoul. Develop your kagune, take part in battles and meet other players. Commands: /help
 
+      Not sure where to start? /ache_voobche_delat
+
       {hint}
     - |-
       Good to see you, {name}! I'm CheStor, a Tokyo Ghoul game bot. Explore what you can do with /help.
+
+      Not sure where to start? /ache_voobche_delat
 
       {hint}
   rough:
     - |-
       Hey {name}! I'm a Tokyo Ghoul bot: people get eaten, fingers get snapped, kagune fight. Commands: /help
 
+      Not sure where to start? /ache_voobche_delat
+
       {hint}
     - |-
       Oh, fresh meat. Welcome, {name}. I'm a Tokyo Ghoul bot. What you can do here: /help
+
+      Not sure where to start? /ache_voobche_delat
 
       {hint}
     - |-
       {name}, welcome to Tokyo, where people get eaten. Command list: /help. Don't thank me.
 
+      Not sure where to start? /ache_voobche_delat
+
       {hint}
 help:
   sections: |-
     # 📖 CheStor help
+
+    Not sure where to start? /ache_voobche_delat
 
     {rows}
 

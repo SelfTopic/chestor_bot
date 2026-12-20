@@ -14,6 +14,7 @@ from selfrot.types import InlineKeyboardMarkup, InputRichMessage, Message
 from src.bot.dialogs import BASE_LANGUAGE, FALLBACK_LANGUAGE, Dialogs
 from src.bot.services.notify import post_link
 from src.bot.services.player_docs import DocPage, DocTopic, PlayerDocsService
+from src.bot.services.player_docs.pages import normalize, topics
 from src.config import settings
 
 from ...context import AppContext
@@ -37,6 +38,46 @@ def docs_for(ctx: AppContext[object]) -> tuple[PlayerDocsService, str]:
     return ctx.player_docs[language], settings.docs_channels().get(language, "")
 
 
+def help_markdown(found: DocTopic | DocPage) -> str:
+    if isinstance(found, DocTopic) or found.slug != "08-moderation":
+        return found.markdown
+
+    markdown = found.markdown
+    for topic in topics(found):
+        _, _, body = topic.markdown.partition("\n")
+        details = f"<details>\n<summary>{topic.heading}</summary>\n\n{body.strip()}\n</details>"
+        markdown = markdown.replace(topic.markdown, details, 1)
+    return markdown
+
+
+def help_query(asked: str, language: str) -> str:
+    words = normalize(asked).rstrip("?!.").removeprefix("как ")
+    if words in {
+        "что делать",
+        "что вообще делать",
+        "а че вообще делать",
+        "аче вообще делать",
+        "начать",
+        "с чего начать",
+        "what to do",
+        "how to start",
+        "getting started",
+    }:
+        return "ache_voobche_delat"
+    if words in {
+        "улучшить кагуне",
+        "вырастить кагуне",
+        "прокачать кагуне",
+        "растить",
+        "upgrade kagune",
+        "level up kagune",
+    }:
+        return "растить кагуне" if language == BASE_LANGUAGE else "grow kagune"
+    if words == "щелчок":
+        return "щелк" if language == BASE_LANGUAGE else "snap"
+    return asked
+
+
 async def topic_reply(
     ctx: AppContext[object], found: DocTopic | DocPage
 ) -> tuple[InputRichMessage, InlineKeyboardMarkup | None]:
@@ -44,10 +85,46 @@ async def topic_reply(
     posts = await docs.published(channel) if channel else {}
     page = found.page if isinstance(found, DocTopic) else found
     keyboard = None
+    if isinstance(found, DocTopic) and set(found.words) & {"кагуне", "kagune"}:
+        growth = "растить кагуне" if ctx.language == BASE_LANGUAGE else "grow kagune"
+        keyboard = InlineKeyboard().row(button(growth, HelpTopicPress(word=growth)))
     if page.slug in posts:
-        more = button(ctx.text(Dialogs.help.more()), url=post_link(channel, posts[page.slug]))
-        keyboard = InlineKeyboard().row(more).markup()
-    return InputRichMessage(markdown=found.markdown), keyboard
+        more = button(
+            ctx.text(Dialogs.help.more()), url=post_link(channel, posts[page.slug])
+        )
+        keyboard = (keyboard or InlineKeyboard()).row(more)
+    rich = InputRichMessage(markdown=help_markdown(found))
+    return rich, keyboard.markup() if keyboard else None
+
+
+async def reply_to_query(ctx: AppContext[TextMessage], asked: str) -> None:
+    docs, _ = docs_for(ctx)
+    found = docs.find(help_query(asked, ctx.language))
+    if found is not None:
+        rich, keyboard = await topic_reply(ctx, found)
+        await ctx.message.reply_rich_message(rich_message=rich, reply_markup=keyboard)
+        return
+    suggestions = [
+        word
+        for word in docs.suggest(asked)
+        if len(word.encode()) <= MAX_SUGGESTION_BYTES
+    ]
+    if not suggestions:
+        await ctx.say(Dialogs.help.not_found(query=asked), reply=True)
+        return
+    keyboard = InlineKeyboard()
+    for word in suggestions:
+        keyboard.row(button(word, HelpTopicPress(word=word)))
+    await ctx.message.reply(
+        ctx.text(Dialogs.help.did_you_mean(query=asked)), reply_markup=keyboard.markup()
+    )
+
+
+class GettingStartedHandler(MessageHandler[AppContext[TextMessage]]):
+    query = Command("ache_voobche_delat")
+
+    async def handle(self) -> None:
+        await reply_to_query(self.ctx, "ache_voobche_delat")
 
 
 class HelpArgs(CommandArgs):
@@ -64,25 +141,7 @@ class HelpHandler(MessageHandler[AppContext[TextMessage]]):
             await self.sections()
             return
 
-        docs, _ = docs_for(self.ctx)
-        found = docs.find(asked)
-        if found is not None:
-            rich, keyboard = await topic_reply(self.ctx, found)
-            await self.ctx.message.reply_rich_message(rich_message=rich, reply_markup=keyboard)
-            return
-
-        suggestions = [
-            word for word in docs.suggest(asked) if len(word.encode()) <= MAX_SUGGESTION_BYTES
-        ]
-        if not suggestions:
-            await self.ctx.say(Dialogs.help.not_found(query=asked), reply=True)
-            return
-        keyboard = InlineKeyboard()
-        for word in suggestions:
-            keyboard.row(button(word, HelpTopicPress(word=word)))
-        await self.ctx.message.reply(
-            self.ctx.text(Dialogs.help.did_you_mean(query=asked)), reply_markup=keyboard.markup()
-        )
+        await reply_to_query(self.ctx, asked)
 
     async def sections(self) -> None:
         docs, channel = docs_for(self.ctx)
@@ -94,7 +153,11 @@ class HelpHandler(MessageHandler[AppContext[TextMessage]]):
             for page in docs.pages()
         )
         markdown = self.ctx.text(Dialogs.help.sections(rows=rows))
-        await self.ctx.message.reply_rich_message(rich_message=InputRichMessage(markdown=markdown))
+        guide = button("/ache_voobche_delat", HelpTopicPress(word="ache_voobche_delat"))
+        await self.ctx.message.reply_rich_message(
+            rich_message=InputRichMessage(markdown=markdown),
+            reply_markup=InlineKeyboard().row(guide).markup(),
+        )
 
 
 class HelpTopicPressHandler(CallbackQueryHandler[AppContext[DataMessageCallbackQuery]]):
@@ -115,4 +178,4 @@ class HelpTopicPressHandler(CallbackQueryHandler[AppContext[DataMessageCallbackQ
 
 
 class HelpRouter(BaseRouter[AppContext]):
-    handlers = (HelpHandler, HelpTopicPressHandler)
+    handlers = (HelpHandler, GettingStartedHandler, HelpTopicPressHandler)

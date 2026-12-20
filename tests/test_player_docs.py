@@ -178,6 +178,7 @@ async def test_help_lists_sections_with_links_to_the_channel(
     markdown = body["rich_message"]["markdown"]
     assert "- [Голод и жертвы](https://t.me/chestor_docs/7)" in markdown
     assert "- Деньги" in markdown
+    assert "/ache_voobche_delat" in markdown
 
 
 async def test_help_word_shows_its_topic_with_a_link_to_the_whole_section(
@@ -247,3 +248,54 @@ async def test_english_help_comes_from_english_docs_and_channel(
     assert body["rich_message"]["markdown"] == hunger.markdown
     (row,) = body["reply_markup"]["inline_keyboard"]
     assert row[0]["url"] == "https://t.me/chestor_docs_en/5"
+
+
+@pytest.mark.parametrize("command", ["/ache_voobche_delat", "/help что делать?", "/help как начать"])
+async def test_first_steps_are_collapsible_and_start_with_money(send, telegram, command):
+    await send(command)
+    (body,) = telegram.bodies("sendRichMessage")
+    markdown = body["rich_message"]["markdown"]
+    assert markdown.count("<details>") == markdown.count("</details>") == 5
+    assert re.findall(r"<summary>(.*?) — ", markdown) == [
+        "щелк", "растить кагуне", "бить моба", "качаться", "распрофиль"
+    ]
+
+
+async def test_english_first_steps(feed, telegram):
+    update = message_update("/ache_voobche_delat")
+    update["message"]["from"]["language_code"] = "en"
+    await feed(update)
+    (body,) = telegram.bodies("sendRichMessage")
+    assert "<summary>snap — " in body["rich_message"]["markdown"]
+
+
+async def test_moderation_folds_each_topic(send, telegram):
+    await send("/help модерация")
+    (body,) = telegram.bodies("sendRichMessage")
+    markdown = body["rich_message"]["markdown"]
+    page = next(p for p in load_pages(Path("docs/players")) if p.slug == "08-moderation")
+    assert re.findall(r"<summary>(.*?)</summary>", markdown) == [t.heading for t in topics(page)]
+    assert "мут 30м флуд" in markdown
+
+
+async def test_kagune_links_to_growth(feed, send, telegram):
+    await send("/help кагуне")
+    (body,) = telegram.bodies("sendRichMessage")
+    await feed(callback_update(button_data(body, "растить кагуне")))
+    (edit,) = telegram.bodies("editMessageText")
+    assert edit["rich_message"]["markdown"].startswith("### растить кагуне")
+
+
+@pytest.mark.parametrize("word", ["улучшить кагуне", "прокачать кагуне", "вырастить кагуне"])
+async def test_growth_aliases(send, telegram, word):
+    await send(f"/help {word}")
+    (body,) = telegram.bodies("sendRichMessage")
+    assert body["rich_message"]["markdown"].startswith("### растить кагуне")
+
+
+async def test_help_button_opens_first_steps(feed, send, telegram):
+    await send("/help")
+    (body,) = telegram.bodies("sendRichMessage")
+    await feed(callback_update(button_data(body, "/ache_voobche_delat")))
+    (edit,) = telegram.bodies("editMessageText")
+    assert edit["rich_message"]["markdown"].count("<details>") == 5
