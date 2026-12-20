@@ -106,6 +106,12 @@ Help right inside the bot.
 
 It searches by command name, a part of it works too: `/help coffee` finds **drink coffee**.
 
+Ask about combat in your own words. Try `/help how to fight` and choose **duel** or
+**fight mob**. For a specific opponent, try `/help fight a friend` or `/help attack a mob`
+to open the relevant topic directly.
+
+Use `/help` to search. Simply replying to the bot does not open help.
+
 ### bot (chestor)
 
 Just write **bot** and the bot answers.

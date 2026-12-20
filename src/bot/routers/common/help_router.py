@@ -14,6 +14,7 @@ from selfrot.types import InlineKeyboardMarkup, InputRichMessage, Message
 from src.bot.dialogs import BASE_LANGUAGE, FALLBACK_LANGUAGE, Dialogs
 from src.bot.services.notify import post_link
 from src.bot.services.player_docs import DocPage, DocTopic, PlayerDocsService
+from src.bot.services.player_docs.battles import battle_topics
 from src.bot.services.player_docs.pages import normalize, topics
 from src.config import settings
 
@@ -100,13 +101,18 @@ async def topic_reply(
 async def reply_to_query(ctx: AppContext[TextMessage], asked: str) -> None:
     docs, _ = docs_for(ctx)
     found = docs.find(help_query(asked, ctx.language))
+    choices = ()
+    if found is None:
+        choices = battle_topics(asked, russian=ctx.language == BASE_LANGUAGE)
+        if len(choices) == 1:
+            found = docs.find(choices[0])
     if found is not None:
         rich, keyboard = await topic_reply(ctx, found)
         await ctx.message.reply_rich_message(rich_message=rich, reply_markup=keyboard)
         return
     suggestions = [
         word
-        for word in docs.suggest(asked)
+        for word in (choices if len(choices) == 2 else docs.suggest(asked))
         if len(word.encode()) <= MAX_SUGGESTION_BYTES
     ]
     if not suggestions:

@@ -11,6 +11,7 @@ from src.bot.dialogs import Dialogs
 from src.bot.repositories import DocsPostRepository, PublishedPost
 from src.bot.services.notify import TelegramDocsChannel
 from src.bot.services.player_docs import PlayerDocsService, load_pages
+from src.bot.services.player_docs.battles import battle_topics
 from src.bot.services.player_docs.pages import load_contents_template, normalize, topics
 from src.config import settings
 
@@ -299,3 +300,43 @@ async def test_help_button_opens_first_steps(feed, send, telegram):
     await feed(callback_update(button_data(body, "/ache_voobche_delat")))
     (edit,) = telegram.bodies("editMessageText")
     assert edit["rich_message"]["markdown"].count("<details>") == 5
+
+
+@pytest.mark.parametrize("query", ["драться", "как сразиться?", "хочу в бой"])
+async def test_help_offers_both_opponents(feed, send, telegram, query):
+    await send(f"/help {query}")
+    (body,) = telegram.bodies("sendMessage")
+    assert [row[0]["text"] for row in body["reply_markup"]["inline_keyboard"]] == [
+        "дуэль", "бить моба"
+    ]
+    await feed(callback_update(button_data(body, "дуэль")))
+    (edit,) = telegram.bodies("editMessageText")
+    assert edit["rich_message"]["markdown"].startswith("### дуэль")
+
+
+@pytest.mark.parametrize(
+    ("lang", "question", "heading"),
+    [
+        ("ru", "как драться с другом", "дуэль"),
+        ("ru", "как атаковать моба", "бить моба"),
+        ("ru", "пойти на мобов", "бить моба"),
+        ("ru", "бой", "⚔️ Бои и дуэли"),
+        ("en", "fight a friend", "duel"),
+        ("en", "attack a mob", "fight mob"),
+    ],
+)
+async def test_help_opens_matching_battle_topic(feed, telegram, lang, question, heading):
+    update = message_update(f"/help {question}")
+    update["message"]["from"]["language_code"] = lang
+    await feed(update)
+    (body,) = telegram.bodies("sendRichMessage")
+    assert heading in body["rich_message"]["markdown"].splitlines()[0]
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["привет", "передать деньги другу", "подержать", "как отменить дуэль", "не хочу драться",
+     "как восстановить здоровье после боя", "сколько дают за моба", "how to leave a duel"],
+)
+def test_unrelated_questions_do_not_suggest_starting_a_fight(query):
+    assert not battle_topics(query, russian=True)

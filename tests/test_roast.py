@@ -248,3 +248,11 @@ async def test_polite_group_skips_generation(feed, settle, llm, session_factory)
     await feed(insult("бот привет"))
     await settle()
     assert llm.requests == []
+
+
+async def test_combat_reply_without_help_stays_in_conversation(feed, settle, telegram, llm):
+    llm.reply = "обычный ответ"
+    await feed(insult("как драться с другом?"))
+    await settle()
+    assert telegram.sent == [llm.reply]
+    assert not telegram.bodies("sendRichMessage")
