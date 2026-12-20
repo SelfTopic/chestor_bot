@@ -212,12 +212,6 @@ async def test_help_for_an_unknown_word(send):
 
 
 async def test_typo_gets_suggestions_and_a_press_turns_into_the_topic(feed, send, telegram):
-    snap = next(
-        topic
-        for page in load_pages(Path("docs/players"))
-        for topic in topics(page)
-        if "щелк" in topic.words
-    )
 
     (reply,) = await send("/help щелу")
 
@@ -225,7 +219,9 @@ async def test_typo_gets_suggestions_and_a_press_turns_into_the_topic(feed, send
     (body,) = telegram.bodies("sendMessage")
     await feed(callback_update(button_data(body, "щелк")))
     (edit,) = telegram.bodies("editMessageText")
-    assert edit["rich_message"]["markdown"] == snap.markdown
+    markdown = edit["rich_message"]["markdown"]
+    assert "500–1 500 CheSton" in markdown.split("<details>")[0]
+    assert "<summary>Как открыть кофе?</summary>" in markdown
 
 
 async def test_english_help_comes_from_english_docs_and_channel(
@@ -235,19 +231,16 @@ async def test_english_help_comes_from_english_docs_and_channel(
     async with session_factory() as session:
         await DocsPostRepository(session).save("@chestor_docs_en", "04-hunger", PublishedPost(5, "x"))
         await session.commit()
-    hunger = next(
-        topic
-        for page in load_pages(Path("docs/players/en"))
-        for topic in topics(page)
-        if "hunger" in topic.words
-    )
     update = message_update("/help hunger")
     update["message"]["from"]["language_code"] = "en"
 
     await feed(update)
 
     (body,) = telegram.bodies("sendRichMessage")
-    assert body["rich_message"]["markdown"] == hunger.markdown
+    markdown = body["rich_message"]["markdown"]
+    assert markdown.startswith("### hunger")
+    assert "<summary>Details</summary>" in markdown
+    assert "At zero the ghoul dies" in markdown.split("<details>")[1]
     (row,) = body["reply_markup"]["inline_keyboard"]
     assert row[0]["url"] == "https://t.me/chestor_docs_en/5"
 
@@ -303,7 +296,7 @@ async def test_help_button_opens_first_steps(feed, send, telegram):
     assert edit["rich_message"]["markdown"].count("<details>") == 5
 
 
-@pytest.mark.parametrize("query", ["драться", "как сразиться?", "хочу в бой"])
+@pytest.mark.parametrize("query", ["драться", "драца", "как сразиться?", "хочу в бой"])
 async def test_help_offers_both_opponents(feed, send, telegram, query):
     await send(f"/help {query}")
     (body,) = telegram.bodies("sendMessage")
@@ -366,3 +359,33 @@ def test_search_examples_cover_each_topic(folder):
             assert title in [t.heading for t in model.rank(question)], question
     for noise in ("привет", "я люблю тебя", "погода на завтра", "не хочу драться", "hello", "xyz"):
         assert not model.rank(noise)
+
+
+@pytest.mark.parametrize(
+    ("question", "visible", "hidden", "count"),
+    [
+        ("дуэль", "жизнь гуля", "Почему дуэль не началась?", 4),
+        ("щелк", "10 минут", "топ щелк", 4),
+        ("как заработать деньги", "500–1 500 CheSton", "пить кофе", 4),
+        ("бой", "Бои и дуэли", "дуэль", 4),
+    ],
+)
+async def test_help_card(send, telegram, question, visible, hidden, count):
+    await send(f"/help {question}")
+    (body,) = telegram.bodies("sendRichMessage")
+    markdown = body["rich_message"]["markdown"]
+    lead, _, rest = markdown.partition("<details>")
+    assert visible in lead and len(lead) < 300
+    assert hidden in rest
+    assert markdown.count("<details>") == markdown.count("</details>") == count
+
+
+@pytest.mark.parametrize(("word", "hint"), [("duel", "Your ghoul can die"), ("snap", "500–1,500")])
+async def test_english_cards(feed, telegram, word, hint):
+    update = message_update(f"/help {word}")
+    update["message"]["from"]["language_code"] = "en"
+    await feed(update)
+    (body,) = telegram.bodies("sendRichMessage")
+    markdown = body["rich_message"]["markdown"]
+    assert hint in markdown.partition("<details>")[0]
+    assert markdown.count("<details>") == markdown.count("</details>") == 4

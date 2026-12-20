@@ -42,6 +42,14 @@ class PlayerDocsService:
     def find(self, query: str) -> DocTopic | DocPage | None:
         return find(self.pages(), query)
 
+    def card(self, topic: DocTopic) -> str | None:
+        names = {"дуэль": "duel", "duel": "duel", "щелк": "snap", "snap": "snap"}
+        name = names.get(topic.words[0]) if topic.words else None
+        if not name:
+            return None
+        path = self._folder / "_cards" / f"{name}.md"
+        return path.read_text("utf-8").strip() if path.is_file() else None
+
     def related(self, query: str) -> list[DocTopic]:
         path = self._folder / "_queries.tsv"
         examples = path.read_text("utf-8") if path.is_file() else ""

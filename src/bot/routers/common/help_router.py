@@ -39,15 +39,29 @@ def docs_for(ctx: AppContext[object]) -> tuple[PlayerDocsService, str]:
     return ctx.player_docs[language], settings.docs_channels().get(language, "")
 
 
-def help_markdown(found: DocTopic | DocPage) -> str:
-    if isinstance(found, DocTopic) or found.slug != "08-moderation":
-        return found.markdown
+def folded(label: str, body: str) -> str:
+    return f"<details>\n<summary>{label}</summary>\n\n{body.strip()}\n</details>"
+
+
+def help_markdown(found: DocTopic | DocPage, docs: PlayerDocsService, russian: bool) -> str:
+    if isinstance(found, DocTopic):
+        title, _, body = found.markdown.partition("\n")
+        card = docs.card(found)
+        if card:
+            return f"{title}\n\n{card}"
+        if "<details>" in body or len(body) <= 300:
+            return found.markdown
+        lead, _, rest = body.strip().partition("\n\n")
+        if not rest or lead.startswith("|") or "```" in lead or "⚠" in rest:
+            return found.markdown
+        label = "Подробнее" if russian else "Details"
+        return f"{title}\n\n{lead}\n\n{folded(label, rest)}"
 
     markdown = found.markdown
     for topic in topics(found):
         _, _, body = topic.markdown.partition("\n")
-        details = f"<details>\n<summary>{topic.heading}</summary>\n\n{body.strip()}\n</details>"
-        markdown = markdown.replace(topic.markdown, details, 1)
+        if "<details>" not in body and body.strip():
+            markdown = markdown.replace(topic.markdown, folded(topic.heading, body), 1)
     return markdown
 
 
@@ -94,7 +108,7 @@ async def topic_reply(
             ctx.text(Dialogs.help.more()), url=post_link(channel, posts[page.slug])
         )
         keyboard = (keyboard or InlineKeyboard()).row(more)
-    rich = InputRichMessage(markdown=help_markdown(found))
+    rich = InputRichMessage(markdown=help_markdown(found, docs, ctx.language == BASE_LANGUAGE))
     return rich, keyboard.markup() if keyboard else None
 
 
